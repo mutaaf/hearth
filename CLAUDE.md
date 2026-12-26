@@ -107,6 +107,8 @@ web/launcher.js|.css   the app launcher: "Watch" strip on the house (hold = ever
                        "Streaming" grid on a TV's Apps panel (tap = this TV), ✓/✕ chips per TV
 web/away.js|.css       away mode: SSE error → probes api/health; 3 misses → Light Racer in a frame (racer/?away=1);
                        postMessage {hearth:'home'|'back'|'retry'}; keepOffline() registers web/sw.js on secure origins
+web/levels.js          a level changed by hand (volume, brightness: throttled sends, holds the shown level) + the Aurora edge slider
+web/picture.js|.css    the Picture panel (every mode): the TV's picture modes + brightness; and the ⇄ switch, off by default: channel control ↔ brightness, per TV on this phone (prefs.brightSwitch, prefs.brightRail)
 web/playback.js        shared: state.media parsers (Roku media-player, LG media pipeline, Apple TV) + phaseOf()
                        (TV signal → this phone's last keys → time) → playback | browse | other
 web/stream.js|.css     the Stream Center ("Watch" mode): tap surface = play/pause, sides/swipes = skip, hold = scrub,
@@ -125,7 +127,7 @@ scripts/build-site.mjs builds dist/ for the Worker (wrangler.jsonc)
 4. Add a test with a fake device (see `test/samsung.test.js`; for a bridged brand, `test/appletv.test.js`).
 5. Brand-aware spots outside the driver: `REACH_PORTS`/`BRAND_NAMES` in hub.js, `KNOWN_PORTS`/`CONTROL_PORT`/`brandInfo` in diagnostics.js, `WAKE_FIX`/`PRIVACY_FIX`/`controls()` in health.js, `BRANDS` in web/app.js, `brandName`/`startPair` in web/setup.js, and web/demo.js.
 
-The UI adapts from `capabilities` (`volumeLevel`, `inputs`, `toast`, `appIcons`, `pointer`, `keyboard`); no UI change is needed for a new brand. Cards carry `data-brand`, so a brand can get its own look in CSS (Apple TV: a glossy puck and a cool glow in each skin).
+The UI adapts from `capabilities` (`volumeLevel`, `brightness`, `inputs`, `toast`, `appIcons`, `pointer`, `keyboard`); no UI change is needed for a new brand. Cards carry `data-brand`, so a brand can get its own look in CSS (Apple TV: a glossy puck and a cool glow in each skin).
 
 ## Pairing, per brand
 
@@ -391,6 +393,8 @@ Tests green (`npm test`), README updated for anything user-facing, a new nuance 
 | A same-page jump to `#join=…` doesn't reload the app | web/household.js also listens for `hashchange` while the door is up. |
 | iOS haptics have no API; Safari 18+ taps when a `<input type=checkbox switch>` toggles inside a user activation | feel.js clicks a persistent off-screen switch (not display:none) on pointerup/touchend/click; pointermove isn't an activation, so iPhone can't tick *during* a slide (Android can). `hapticSupport()` tells Settings what to say. System Haptics must be on in iPhone Settings. |
 | Edge sliders overlapped the orb on narrow phones and sat in iOS Safari's swipe-back zone | Aurora orb zone is three rails sized with container units (`--rail`, `--gap`, `--pad` from `100cqw` of `.device`): the orb shrinks, the rails never overlap. Volume is a real slider (fill follows the finger, 40 steps per full slide, `POST /volume` throttled 150 ms); channel is a two-button rocker. |
+| webOS won't let an app write picture settings: `setSystemSettings` answers `401 insufficient permissions`, with or without `WRITE_SETTINGS` (OLED55B6ELC, webOS 26, 2026-12-26) | `LgDriver` (`#setPicture`: brightness and picture mode) opens a blank alert whose `onclose` calls `luna://com.webos.settingsservice/setSystemSettings`, and closes it; the TV applies it within 0.2 s and nothing shows in the foreground app. Reading and subscribing to `backlight` works plainly, and turns on `capabilities.brightness`. |
+| An LG TV's picture modes depend on the input and on the signal: HDR and Dolby Vision have their own (`hdrCinema`, `dolbyHdrCinema`), each mode keeps its own brightness, and the TV accepts an id it doesn't have and does nothing | `getSystemSettingDesc` lists every id with `visible` for the ones its menu offers now. `LgDriver` reads it again whenever `pictureMode` changes, into `state.pictureModes`; `setPictureMode` refuses anything else. If none is visible for the current signal, it offers every mode of that kind (seen only in SDR so far: OLED55B6ELC, 2026-12-26). |
 | The home server is plain http, so phones refuse Wake Lock, Web Share, Clipboard, Badging and storage.persist | web/native.js uses each when `isSecureContext`, else: a 1.5 KB muted looping inline (data: URI) mp4 keeps the screen on (needs a touch to start, retried on touchend), `sms:` link for Send with Messages, `execCommand('copy')`. Real fix for all of them: HTTPS on the LAN or the native app. |
 | Pull to refresh must not fight the D-pad, sliders, Stream Center or trackpad swipes | web/pull.js only starts in the house view or the remote's top bar/HUD, never inside `.pad, .orb-zone, .slider, .rocker-ch, .sc-surface, .mode-panel`; touch events (non-passive) so it can cancel page scroll and Safari's own pull-to-reload. `POST /api/refresh` → `hub.refreshAll()` (each driver's `refresh()`, 4 s cap, plus a background scan). |
 | Manifest shortcuts (`?go=last`, `&mode=stream`, `?do=all-off`, racer/) | `native.launch()` reads and strips them at boot; `followLaunch()` acts after the first `hello`. Android shows shortcuts only for installed (https) apps; iOS ignores them. |

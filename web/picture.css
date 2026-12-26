@@ -1,0 +1,41 @@
+/* The Picture panel, and the switch between channels and brightness. */
+#remote:not(.can-picture) .picture-btn, #pictureSheet.no-bright :is(.bright-row, .bright-presets), .picture-modes:empty { display: none; }
+
+/* Classic and 8-bit: the rocker's label is the switch. */
+.rocker .rail-switch { padding: 9px 0; font-size: 9px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.rocker .rail-switch svg { width: 14px; height: 14px; }
+.rocker .rail-switch:disabled { opacity: .5; }
+.rocker .rail-switch:disabled svg { display: none; }
+.rocker .rail-switch:not(:disabled) { box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -1px 0 #ffffff1f; }
+#remote.bright-rail .rocker.ch, #remote:not(.bright-rail) .rocker.bright { display: none; }
+
+.picture-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+.picture-modes .chip { min-height: 52px; padding: 4px 8px; font-size: 14px; line-height: 1.15; text-align: center; }
+.bright-row { display: grid; grid-template-columns: 1fr 84px; gap: 12px; align-items: center; }
+#brightRange {
+  appearance: none; -webkit-appearance: none; width: 100%; height: 60px; margin: 0; border-radius: 20px; overflow: hidden; cursor: pointer; touch-action: none;
+  background: linear-gradient(90deg, #f0ab2e, #ffcf5c) 0 / var(--level, 0%) 100% no-repeat, var(--bg-deep);
+}
+#brightRange::-webkit-slider-thumb { -webkit-appearance: none; width: 6px; height: 34px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px #0002; }
+#brightRange::-moz-range-thumb { width: 6px; height: 34px; border: 0; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px #0002; }
+#brightRange:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+#brightNum {
+  appearance: textfield; -moz-appearance: textfield; width: 100%; height: 60px; border: 0; border-radius: 20px; text-align: center;
+  font-size: 24px; font-weight: 700; background: var(--bg-deep); color: var(--ink);
+}
+#brightNum::-webkit-inner-spin-button { -webkit-appearance: none; }
+.bright-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.bright-presets .chip { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 8px; }
+#pictureSheet .chip.active { box-shadow: inset 0 0 0 2px var(--signal); }
+[data-skin="8bit"] :is(#brightRange, #brightNum) { border-radius: 0; box-shadow: inset 0 0 0 4px #1c1b24; }
+[data-skin="8bit"] #brightNum { font-size: 16px; }
+[data-skin="8bit"] .picture-modes { gap: 4px; }
+[data-skin="8bit"] .picture-modes .chip { font-size: min(8px, 2vw); padding: 4px; }
+[data-skin="8bit"] .rocker .rail-switch { font-size: 8px; }
+/* One more button up there: narrow phones keep the TV's name readable. */
+@media (max-width: 420px) { #remote.can-picture .remote-top { gap: 6px; } }
+/* A switch among the TV's text fields: it keeps the look of the ones in Settings. */
+#brightSwitchRow { display: flex; }
+#brightSwitchRow span { display: grid; gap: 2px; font-size: inherit; text-transform: none; color: inherit; }
+#brightSwitch { width: 52px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 0; box-shadow: none; background: var(--ink-faint); }
+#brightSwitch:checked { background: var(--signal); }

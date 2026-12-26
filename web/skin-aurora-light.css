@@ -45,7 +45,7 @@
 }
 
 /* Glass */
-[data-skin="aurora"][data-mode="light"] :is(.icon-btn, .unit, .chip, .pick button, .rooms button, .checklist li, .toggle, .skin-card, .say input, .fields input, .switch, .orb-key, .slider, .rocker-ch, .dock-item) {
+[data-skin="aurora"][data-mode="light"] :is(.icon-btn, .unit, .chip, .pick button, .rooms button, .checklist li, .toggle, .skin-card, .say input, .fields input, .switch, .orb-key, .slider, .rocker-ch, .rail-swap, .dock-item) {
   box-shadow: 0 1px 0 #fff inset, 0 10px 24px -16px #6b4a2a40;
 }
 [data-skin="aurora"][data-mode="light"] .cta { box-shadow: 0 0 0 1px #ffffff55 inset, 0 12px 30px -10px #f25a1daa; color: #fff; }
@@ -83,6 +83,7 @@
 }
 [data-skin="aurora"][data-mode="light"] .pad .ripple { border-color: var(--signal); }
 [data-skin="aurora"][data-mode="light"] .slider .fill { background: linear-gradient(0deg, #f25a1d, #ff8a4c 60%, #ffc4a5); }
+[data-skin="aurora"][data-mode="light"] .slider.bright .fill { background: linear-gradient(0deg, #f0ab2e, #ffcf5c 60%, #ffe9b0); }
 [data-skin="aurora"][data-mode="light"] .slider .val { color: var(--ink); text-shadow: 0 1px 0 #ffffff99; }
 [data-skin="aurora"][data-mode="light"] .slider:not(.absolute) .val { color: var(--ink-soft); text-shadow: none; }
 [data-skin="aurora"][data-mode="light"] .slider .cap.hit { color: var(--signal); }
