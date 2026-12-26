@@ -628,3 +628,17 @@ html.scrolled .masthead {
 .demo-link:not([hidden]) { animation: fadein .5s .6s both; }
 .demo-row { color: inherit; text-decoration: none; }
 .demo-link[hidden], .demo-row[hidden], .pro-row[hidden] { display: none !important; } /* a class's display beats [hidden] */
+
+/* ── Firefox ───────────────────────────────── */
+/* Gecko redraws every blur over the moving particles on each frame:
+   at 3x density the remote ran at ~10 fps with them and ~60 without. */
+@supports (-moz-appearance: none) {
+  *, ::before, ::after, ::backdrop { backdrop-filter: none !important; }
+  html.scrolled .masthead { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+  /* Nothing softens the particles behind Aurora's controls: a tint keeps them in the background. */
+  html[data-skin="aurora"] :is(.orb-key, .slider, .rocker-ch) {
+    --glass-1: color-mix(in srgb, var(--body) 52%, transparent);
+    --glass-2: color-mix(in srgb, var(--ink) 14%, var(--body));
+  }
+  html[data-skin="aurora"][data-mode] .pad { background: radial-gradient(circle, color-mix(in srgb, var(--body) 28%, transparent) 60%, color-mix(in srgb, var(--body) 55%, transparent)); }
+}

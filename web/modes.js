@@ -308,18 +308,19 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
   // ── Talking to the TV: coalesced pointer, queued text ──
   const acc = { dx: 0, dy: 0, sx: 0, sy: 0 };
   let inflight = false;
-  let frame = 0;
   const caps = () => getTv()?.capabilities ?? {};
   const tvId = () => getTv()?.id;
 
+  // One request at a time paces this, not requestAnimationFrame: a page that
+  // paints slowly must not slow the TV's cursor.
   function flush() {
-    frame = 0;
     if (inflight || !tvId()) return;
     const id = tvId();
     let body = null;
-    if (acc.sx || acc.sy) {
+    if (Math.abs(acc.sx) >= 1 || Math.abs(acc.sy) >= 1) {
       body = { type: 'scroll', dx: Math.round(acc.sx), dy: Math.round(acc.sy) };
-      acc.sx = acc.sy = 0;
+      acc.sx -= body.dx;
+      acc.sy -= body.dy;
     } else if (Math.abs(acc.dx) >= 1 || Math.abs(acc.dy) >= 1) {
       body = { type: 'move', dx: Math.round(acc.dx), dy: Math.round(acc.dy) };
       acc.dx -= body.dx;
@@ -331,10 +332,9 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
       .catch((err) => note(err.message, true))
       .finally(() => {
         inflight = false;
-        if (acc.dx || acc.dy || acc.sx || acc.sy) schedule();
+        flush();
       });
   }
-  const schedule = () => (frame ||= requestAnimationFrame(flush));
 
   function click() {
     if (caps().pointer) {
@@ -364,7 +364,7 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
     if (caps().pointer) {
       acc.dx += dx;
       acc.dy += dy;
-      schedule();
+      flush();
     } else stepMove(dx, dy);
   }
 
@@ -372,7 +372,7 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
     if (caps().pointer) {
       acc.sx += dx;
       acc.sy += dy;
-      schedule();
+      flush();
     } else stepMove(dx, dy);
   }
 
