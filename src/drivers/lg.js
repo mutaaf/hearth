@@ -489,6 +489,7 @@ export class LgDriver extends Driver {
       await this.#request(SSAP.screenOn);
       return;
     }
+    if (this.#client?.connected && this.state.power === 'screen_saver') return this.#button('UP'); // any button ends it
     await super.powerOn();
   }
 

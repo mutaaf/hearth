@@ -697,7 +697,7 @@ export class Hub extends EventEmitter {
     if (WAKE_BOXES.has(tv.brand)) this.boxActive(id);
     const view = this.view(tv);
     const st = view.state;
-    if (!tv.credentials || st?.online && (st.power === 'on' || st.power === 'unknown')) return false;
+    if (!tv.credentials || st?.online && ['on', 'unknown', 'screen_saver'].includes(st.power)) return false;
     // Google TVs need Google's code for power; anything else needs a way in:
     // still on the network (standby), or a MAC for Wake-on-LAN.
     if (tv.brand === 'androidtv' || !(st?.online || view.canWake || tv.macs?.length)) return false;
