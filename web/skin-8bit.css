@@ -100,7 +100,8 @@
   background: var(--key); backdrop-filter: none; -webkit-backdrop-filter: none;
   box-shadow: 0 -4px 0 0 #0c0b10, 0 4px 0 0 #0c0b10, -4px 0 0 0 #0c0b10, 4px 0 0 0 #0c0b10, 0 18px 40px -10px #000;
 }
-[data-skin="8bit"] .dock-btn { font-size: 10px; text-transform: uppercase; background: #3a3946; }
+[data-skin="8bit"] .dock-btn { font-size: 10px; text-transform: uppercase; background: #3a3946; line-height: 1.6; white-space: normal; }
+[data-skin="8bit"] .dock-btn + .dock-btn { padding: 0 4px 0 12px; }
 [data-skin="8bit"] .dock-btn.pressed { transform: translateY(3px); }
 [data-skin="8bit"] .hold .charge { background: repeating-linear-gradient(90deg, var(--signal) 0 8px, var(--signal-deep) 8px 12px); transition-timing-function: steps(10, end); }
 [data-skin="8bit"] .hold.charging .charge { transition-timing-function: steps(12, end); }
@@ -111,6 +112,7 @@
 /* Remote header */
 [data-skin="8bit"] .switch { font-size: 9px; text-transform: uppercase; color: #1c1b24; min-height: 40px; margin: 4px; }
 [data-skin="8bit"] .switch.active { background: var(--lcd-3); color: var(--lcd-0); }
+[data-skin="8bit"] .switch.active .led { box-shadow: 0 0 0 3px var(--lcd-0); }
 [data-skin="8bit"] .switcher { mask-image: none; padding: 6px; }
 [data-skin="8bit"] .pair-banner { background: var(--key); box-shadow: 0 0 0 4px var(--signal); }
 [data-skin="8bit"] .pair-banner p { font-size: 8px; line-height: 1.8; }
@@ -175,7 +177,7 @@
 }
 [data-skin="8bit"] .arc.up, [data-skin="8bit"] .arc.down { left: 33.33%; width: 33.34%; height: 34%; }
 [data-skin="8bit"] .arc.left, [data-skin="8bit"] .arc.right { top: 33.33%; height: 33.34%; width: 34%; }
-[data-skin="8bit"] .arc.up { border-radius: 3px 3px 0 0; } [data-skin="8bit"] .arc.down { border-radius: 0 0 3px 3px; box-shadow: inset 0 -6px 0 #0c0b10; }
+[data-skin="8bit"] .arc.up { border-radius: 3px 3px 0 0; box-shadow: inset 0 3px 0 #ffffff1c; } [data-skin="8bit"] .arc.down { border-radius: 0 0 3px 3px; box-shadow: inset 0 -6px 0 #0c0b10; }
 [data-skin="8bit"] .arc.pressed { color: var(--lcd-3); background: #1a1920; transform: none; }
 [data-skin="8bit"] .ok { inset: 33.33%; font-size: 0; background: radial-gradient(circle, #1a1920 0 30%, #26252d 32%); box-shadow: none; }
 [data-skin="8bit"] .ok.pressed { transform: none; background: radial-gradient(circle, #0c0b10 0 30%, #1a1920 32%); }
@@ -240,7 +242,7 @@
 [data-skin="8bit"] .sub, [data-skin="8bit"] .setup p.say-it { font-size: 10px; line-height: 2; }
 [data-skin="8bit"] .sub.left, [data-skin="8bit"] .fields label span, [data-skin="8bit"] .wake-via > span, [data-skin="8bit"] .toggle small, [data-skin="8bit"] .skin-card small { font-size: 7px; line-height: 1.8; color: #55525f; }
 [data-skin="8bit"] .fields label span, [data-skin="8bit"] .wake-via > span { color: var(--ink-soft); }
-[data-skin="8bit"] .toggle b, [data-skin="8bit"] .skin-card strong { font-size: 10px; }
+[data-skin="8bit"] .toggle b, [data-skin="8bit"] .skin-card strong { font-size: 10px; line-height: 1.5; }
 [data-skin="8bit"] .toggle input, [data-skin="8bit"] .toggle input::after { border-radius: 0; }
 [data-skin="8bit"] .skin-card.active { box-shadow: 0 -4px 0 0 var(--lcd-3), 0 4px 0 0 var(--lcd-3), -4px 0 0 0 var(--lcd-3), 4px 0 0 0 var(--lcd-3); }
 [data-skin="8bit"] .skins, [data-skin="8bit"] .toggles, [data-skin="8bit"] .pick, [data-skin="8bit"] .rooms, [data-skin="8bit"] .checklist { gap: 16px; padding: 4px; }

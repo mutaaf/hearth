@@ -165,12 +165,17 @@ body.selecting .colophon { padding-bottom: 300px; }
 [data-skin="8bit"] .scene-card b { font-size: 10px; line-height: 1.5; }
 [data-skin="8bit"] .scene-card small, [data-skin="8bit"] .bulk-act small, [data-skin="8bit"] .select-btn { font-size: 7px; }
 [data-skin="8bit"] .scene-bar { background: var(--lcd-0); height: 6px; }
+[data-skin="8bit"] body:not(.selecting) .select-btn, [data-skin="8bit"] .say-text, [data-skin="8bit"] .ed-builder output, [data-skin="8bit"] .ed-days button:not(.active) { color: #1c1b24; }
+[data-skin="8bit"] .ed-days input[type="time"] { color: #1c1b24; color-scheme: light; }
+[data-skin="8bit"] .scene-card small, [data-skin="8bit"] .ed-builder .ghost, [data-skin="8bit"] .ed-builder .vol-pick small, [data-skin="8bit"] .wake-row small { color: #55525f; }
+[data-skin="8bit"] :is(.bulk-act, .ed-what button) small { line-height: 1.5; }
+[data-skin="8bit"] .say-ex .chip { background: var(--body); }
 [data-skin="8bit"] .bulkbar { background: var(--key); box-shadow: 0 0 0 4px #0c0b10, 0 0 0 8px var(--lcd-3); }
 [data-skin="8bit"] .bulk-head b { font-size: 10px; }
 [data-skin="8bit"] .unit.selected { box-shadow: 0 -4px 0 0 var(--lcd-3), 0 4px 0 0 var(--lcd-3), -4px 0 0 0 var(--lcd-3), 4px 0 0 0 var(--lcd-3); }
 [data-skin="8bit"] .ed-body h2 { font-size: 18px; line-height: 1.5; }
 [data-skin="8bit"] .ed-steps li { font-size: 9px; color: #1c1b24; background: var(--body); line-height: 1.6; }
-[data-skin="8bit"] .ed-name input { font-size: 13px; border-radius: 0; }
+[data-skin="8bit"] .ed-name input { font-size: 13px; border-radius: 0; color: #1c1b24; }
 
 /* "Run it automatically with Shortcuts" (shortcuts.js; iPhone app only). */
 .ed-shortcuts { display: grid; gap: 8px; justify-items: start; margin-top: 4px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--ink-faint) 12%, transparent); }

@@ -83,6 +83,7 @@
 [data-skin="8bit"] .watch-head h3 { line-height: 1.7; }
 [data-skin="8bit"] .cat-badge, [data-skin="8bit"] .watch-hint, [data-skin="8bit"] .wake-toggle { font-size: 7px; }
 [data-skin="8bit"] .wake-toggle, [data-skin="8bit"] .seg, [data-skin="8bit"] .seg button { border-radius: 0; }
+[data-skin="8bit"] .wake-toggle { line-height: 1.5; }
 [data-skin="8bit"] .wake-toggle.on { background: var(--lcd-3); color: var(--lcd-0); border-color: #0c0b10; }
 [data-skin="8bit"] .seg { background: var(--key); border-color: #0c0b10; }
 [data-skin="8bit"] .seg button { font-size: 8px; font-family: 'Press Start 2P', monospace; color: var(--key-ink); }
