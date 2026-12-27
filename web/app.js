@@ -759,6 +759,14 @@ function makeField(canvas, stage, opts) {
     return null;
   }
 }
+// A field created while its canvas is hidden (a TV that opens in Watch) has no
+// size, and draws nothing until it's measured again.
+const fieldSizes = new ResizeObserver(() => {
+  orbField?.resize();
+  houseField?.resize();
+});
+fieldSizes.observe($('#orbField'));
+fieldSizes.observe($('#houseField'));
 function mountOrb() {
   if (prefs.skin !== 'aurora' || orbField) return;
   const small = innerWidth < 500;
@@ -767,7 +775,6 @@ function mountOrb() {
     // A halo just outside the orb's ring, so the particles frame the pad.
     radius: (w) => w * 0.66,
   });
-  if (orbField) requestAnimationFrame(() => orbField?.resize());
 }
 function unmountOrb() {
   orbField?.destroy();
