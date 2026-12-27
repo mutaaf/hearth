@@ -20,12 +20,14 @@ export function createAway({ isDemo = false } = {}) {
 
   async function check() {
     timer = null;
-    const ok = navigator.onLine !== false && (await ping());
+    const ok = await ping(); // not navigator.onLine: it can say "offline" on a Wi-Fi that reaches home
     if (ok) {
       misses = 0;
       if (away) frame?.contentWindow?.postMessage({ hearth: 'home' }, '*');
       return;
     }
+    // A phone asleep in a pocket has no network either: that isn't leaving home.
+    if (document.visibilityState === 'hidden') return;
     if (++misses >= MISSES_TO_AWAY && !away) open(true);
     schedule(away ? 5000 : 2000);
   }
@@ -69,6 +71,11 @@ export function createAway({ isDemo = false } = {}) {
       timer = null;
       check();
     }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    misses = 0;
+    schedule(away ? 0 : 3000); // a phone waking up needs a moment to rejoin the Wi-Fi
   });
   addEventListener('offline', () => schedule(300));
   addEventListener('online', () => {
