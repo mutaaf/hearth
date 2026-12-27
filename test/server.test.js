@@ -104,6 +104,14 @@ test('add by IP probes the address, and rejects junk', async () => {
   assert.equal((await call('POST', '/api/tvs', { ip: '10.0.0.11', brand: 'roku' })).status, 400);
 });
 
+test('favorite apps: stored in order, validated, cleared', async () => {
+  const set = (favorites) => call('PATCH', '/api/tvs/lg-aabbcc000001', { favorites });
+  assert.deepEqual((await set(['netflix', 'youtube.leanback.v4', 'netflix'])).body.favorites, ['netflix', 'youtube.leanback.v4']);
+  for (const junk of [null, 'netflix', ['<b>'], [7]]) assert.equal((await set(junk)).status, 400);
+  assert.deepEqual(hub.get('lg-aabbcc000001').favorites, ['netflix', 'youtube.leanback.v4']);
+  assert.deepEqual((await set([])).body.favorites, []);
+});
+
 test('rename, all-off and forget', async () => {
   const renamed = await call('PATCH', '/api/tvs/lg-aabbcc000001', { name: '  Den  ', room: 'Downstairs' });
   assert.equal(renamed.body.name, 'Den');

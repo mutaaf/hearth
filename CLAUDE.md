@@ -104,7 +104,7 @@ web/guide.js|.css      "we know your TV": the model's guide in setup (pairing sc
                        checks its tickets every 6 h and says when one is `supported`
 web/skin-8bit.css      8-bit pocket-console skin (only under <html data-skin="8bit">)
 web/launcher.js|.css   the app launcher: "Watch" strip on the house (hold = every / selected TVs) and the
-                       "Streaming" grid on a TV's Apps panel (tap = this TV), ✓/✕ chips per TV
+                       "Streaming" grid on a TV's Apps panel (tap = this TV, hold = favorite, kept in `tv.favorites`), ✓/✕ chips per TV
 web/away.js|.css       away mode: SSE error → probes api/health; 3 misses → Light Racer in a frame (racer/?away=1);
                        postMessage {hearth:'home'|'back'|'retry'}; keepOffline() registers web/sw.js on secure origins
 web/playback.js        shared: state.media parsers (Roku media-player, LG media pipeline, Apple TV) + phaseOf()

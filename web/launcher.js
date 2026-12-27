@@ -4,7 +4,7 @@
 // there. The server resolves each TV's own app id (src/catalog.js) and answers
 // per TV, so the ✓ / ✕ chips say exactly where it opened and why not.
 import { feedback, haptic } from './feel.js';
-import { brandSvg, hydrate, storeIconImg, tvIconImg } from './icons.js';
+import { brandSvg, hydrate, STAR, storeIconImg, tvIconImg } from './icons.js';
 import { track } from './analytics.js';
 import { plain, quip } from './quips.js';
 
@@ -34,7 +34,7 @@ function save(key, value) {
   } catch {}
 }
 
-export function createLauncher({ api, note, getTvs, getCurrent, getSelected, isSelecting }) {
+export function createLauncher({ api, note, getTvs, getCurrent, getSelected, isSelecting, toggleFavorite }) {
   let catalog = [];
   let status = {};
   let results = null; // { key, title, list }
@@ -79,11 +79,12 @@ export function createLauncher({ api, note, getTvs, getCurrent, getSelected, isS
     return '';
   }
 
-  function tile(app, { press, data, badge, missing, current, hold, label }) {
-    return `<button type="button" class="app cat${missing ? ' missing' : ''}${current ? ' current' : ''}${hold ? ' hold' : ''}${busy === app.key ? ' busy' : ''}" data-press="${press}" ${data}="${esc(app.key)}" aria-label="${esc(label)}">
+  function tile(app, { press, data, badge, missing, current, hold, fav, label }) {
+    return `<button type="button" class="app cat${missing ? ' missing' : ''}${current ? ' current' : ''}${hold ? ' hold' : ''}${fav ? ' fav' : ''}${busy === app.key ? ' busy' : ''}" data-press="${press}" ${data}="${esc(app.key)}" aria-label="${esc(label)}">
       ${hold ? '<span class="charge" aria-hidden="true"></span>' : ''}
       <span class="app-icon cat-icon" style="--tint:${esc(app.color)};--fg:${ink(app.color)}">${brandSvg(app.key) || `<b data-len="${[...app.mark].length}">${esc(app.mark)}</b>`}${tvIcon(app)}${storeIconImg(app.title)}</span>
       <span>${esc(app.title)}</span>
+      ${STAR}
       ${badge ? `<small class="cat-badge mono">${esc(badge)}</small>` : ''}
     </button>`;
   }
@@ -168,10 +169,11 @@ export function createLauncher({ api, note, getTvs, getCurrent, getSelected, isS
           const s = has(t.id, app.key);
           const current = s.appId && s.appId === t.state?.app;
           return tile(app, {
-            press: all ? 'confirm' : 'up',
+            press: all ? 'confirm' : 'long',
             data: all ? 'data-launch-all' : 'data-launch',
             hold: all,
             current,
+            fav: t.favorites?.includes(s.appId),
             missing: !all && s.installed === false,
             badge: all ? `${count(app, tvs)}/${tvs.length}` : s.installed === false ? (s.reason === 'unsupported' ? 'no Cast' : 'not here') : current ? 'on now' : '',
             label: all ? `Hold to open ${app.title} on every TV` : `Open ${app.title} on ${t.name}`,
@@ -240,7 +242,7 @@ export function createLauncher({ api, note, getTvs, getCurrent, getSelected, isS
       const where = isSelecting() && getSelected().length ? 'the selected TVs' : 'every TV';
       return app ? `Keep holding to open ${app.title} on ${where}` : null;
     },
-    handle(el) {
+    handle(el, { long } = {}) {
       const d = el.dataset;
       if (d.wakeToggle !== undefined) {
         wake = !wake;
@@ -257,6 +259,7 @@ export function createLauncher({ api, note, getTvs, getCurrent, getSelected, isS
       if (d.launch) {
         const t = getCurrent();
         if (!t) return;
+        if (long) return toggleFavorite(t, has(t.id, d.launch).appId);
         return launch(d.launch, [t.id], 'panel');
       }
       if (d.launchAll) {

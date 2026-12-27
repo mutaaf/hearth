@@ -598,6 +598,7 @@
       if (body.name && body.name.trim()) t.name = body.name.trim();
       if (body.room != null) t.room = String(body.room).trim();
       if (body.wakeVia !== undefined) t.wakeVia = body.wakeVia || null;
+      if (body.favorites) t.favorites = body.favorites;
       emit('tv', t);
       return t;
     }],

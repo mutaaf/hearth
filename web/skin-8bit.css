@@ -224,6 +224,7 @@
 [data-skin="8bit"] .apps-grid { gap: 24px 14px; padding: 4px; }
 [data-skin="8bit"] .app-icon { width: 64px; height: 64px; background: var(--lcd-3) !important; color: var(--lcd-0); font-size: 20px; box-shadow: 0 0 0 4px #0c0b10, inset 0 0 0 4px var(--lcd-2); }
 [data-skin="8bit"] .app-icon img { image-rendering: pixelated; filter: grayscale(1) contrast(1.4) sepia(1) hue-rotate(40deg) saturate(2.2) brightness(.8); }
+[data-skin="8bit"] .fav-star { padding: 5px; border-radius: 0; box-shadow: 0 0 0 3px #0c0b10; }
 [data-skin="8bit"] .app.pressed .app-icon { transform: translateY(4px); }
 [data-skin="8bit"] .app.current .app-icon { box-shadow: 0 0 0 4px var(--signal), inset 0 0 0 4px var(--lcd-2); }
 [data-skin="8bit"] .app span { font-size: 7px; line-height: 1.6; color: var(--ink-soft); }

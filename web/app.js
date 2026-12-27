@@ -10,7 +10,7 @@ import { plain, quip } from './quips.js';
 import { createEggs } from './eggs.js';
 import { createTour } from './tour.js';
 import { createGuide } from './guide.js';
-import { hydrate, storeIconImg, tvIconImg } from './icons.js';
+import { hydrate, STAR, storeIconImg, tvIconImg } from './icons.js';
 import { createInstall } from './install.js';
 import { createAway, keepOffline } from './away.js'; // away: Light Racer
 import { createHousehold } from './household.js'; // who's in the house
@@ -377,7 +377,11 @@ function renderRemote() {
   $('#tabs').classList.toggle('three', !caps.toast);
   if (tab === 'say' && !caps.toast) setTab('remote');
   $('#sourceKey').hidden = t.brand !== 'samsung';
-  for (const el of document.querySelectorAll('#apps .app')) el.classList.toggle('current', el.dataset.app === t.state?.app);
+  for (const el of document.querySelectorAll('#apps .app')) {
+    el.classList.toggle('current', el.dataset.app === t.state?.app);
+    el.classList.toggle('fav', Boolean(t.favorites?.includes(el.dataset.app)));
+  }
+  renderFavorites(t);
   launcher.renderPanel(t);
   renderLcd(t);
   renderAurora(t);
@@ -449,15 +453,54 @@ function renderApps(t, apps) {
     shelf.innerHTML = '<p class="hint mono">No apps reported by this TV.</p>';
     return;
   }
-  shelf.innerHTML = apps
-    .map((a) => `<button type="button" class="app" data-press="up" data-app="${esc(a.id)}">
+  shelf.innerHTML = apps.map((a) => appTile(t, a)).join('');
+  hydrate(shelf, api);
+  renderRemote();
+}
+
+function appTile(t, a) {
+  return `<button type="button" class="app" data-press="long" data-app="${esc(a.id)}">
         <span class="app-icon" style="--tint:${tint(a.title)}"><span>${esc(monogram(a.title).textContent)}</span>${
           (t.capabilities?.appIcons && a.icon ? tvIconImg(t.id, a.icon) : '') + storeIconImg(a.title, { strict: true })
         }</span>
-        <span>${esc(a.title)}</span></button>`)
-    .join('');
-  hydrate(shelf, api);
-  renderRemote();
+        <span>${esc(a.title)}</span>${STAR}</button>`;
+}
+
+let favoritesHtml = '';
+function renderFavorites(t) {
+  const apps = appCache.get(t.id) ?? [];
+  const favorites = (t.favorites ?? []).map((id) => apps.find((a) => a.id === id)).filter(Boolean);
+  const html = favorites.length
+    ? favorites.map((a) => appTile(t, a)).join('')
+    : apps.length ? '<p class="hint mono">Hold an app on this TV to make it a favorite.</p>' : '';
+  const row = $('#favorites');
+  $('#favTitle').hidden = !favorites.length;
+  if (html !== favoritesHtml) {
+    favoritesHtml = html;
+    row.innerHTML = html;
+    hydrate(row, api);
+  }
+  for (const el of row.querySelectorAll('.app')) el.classList.toggle('current', el.dataset.app === t.state?.app);
+}
+
+async function toggleFavorite(t, id) {
+  if (!id) return note('Can’t find that app on this TV', true);
+  const before = t.favorites ?? [];
+  const adding = !before.includes(id);
+  const show = (favorites) => {
+    tvs.set(t.id, { ...tvs.get(t.id), favorites });
+    if (current === t.id) renderRemote();
+  };
+  const favorites = adding ? [...before, id] : before.filter((f) => f !== id);
+  show(favorites);
+  try {
+    await api('PATCH', `/tvs/${t.id}`, { favorites });
+    feedback('success');
+    note(adding ? 'Added to favorites' : 'Removed from favorites', 'success');
+  } catch (err) {
+    show(before);
+    note(err.message, true);
+  }
 }
 
 function renderInputs(inputs) {
@@ -565,7 +608,9 @@ const playing = new Map();
 function renderDock(t) {
   const apps = appCache.get(t.id) ?? [];
   const counts = usage()[t.id] ?? {};
-  const top = [...apps].sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0)).slice(0, 3);
+  const favorites = t.favorites ?? [];
+  const place = (a) => (favorites.includes(a.id) ? favorites.indexOf(a.id) : favorites.length);
+  const top = [...apps].sort((a, b) => place(a) - place(b) || (counts[b.id] ?? 0) - (counts[a.id] ?? 0)).slice(0, 3);
   const caps = t.capabilities ?? {};
   const html = [
     `<button type="button" class="dock-item ${t.state?.muted ? 'on' : ''}" data-press="down" data-key="mute" aria-label="Mute"><svg><use href="#i-mute"/></svg><small>${t.state?.muted ? 'Unmute' : 'Mute'}</small></button>`,
@@ -1009,6 +1054,7 @@ const launcher = createLauncher({
   getCurrent: () => (current ? tvs.get(current) : null),
   getSelected: () => bulk.selectedIds(),
   isSelecting: () => bulk.selecting,
+  toggleFavorite,
 });
 const bulk = createBulk({
   api,
@@ -1318,6 +1364,7 @@ function onPress(el, info) {
     return setTab(d.tab);
   }
   if (d.app) {
+    if (info.long) return toggleFavorite(tvs.get(current), d.app);
     countUse(current, d.app);
     feedback('key', 'ok');
     noteWaking(current);

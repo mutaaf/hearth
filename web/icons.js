@@ -19,6 +19,9 @@ export function brandSvg(key) {
   return d ? `<svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>` : '';
 }
 
+// The mark on a favorite app's tile, shown by .app.fav.
+export const STAR = '<svg class="fav-star" aria-hidden="true"><use href="#i-star"/></svg>';
+
 // A TV's icon, laid over whatever fallback is already in the tile. hydrate()
 // loads it; if it fails, it's removed and the fallback shows.
 export function tvIconImg(tvId, url) {

@@ -160,7 +160,7 @@ test('share → join: phone B gets every paired TV with its keys and the scenes;
     const den = await a.add('samsung', '10.0.0.6', 'Den', ['aa:bb:cc:dd:ee:06'], { room: 'Den' });
     const roku = await a.add('roku', '10.0.0.7', 'Kids Roku');
     await a.add('lg', '10.0.0.9', 'Spare', [], { pair: false }); // not paired: stays home
-    await a.hub.update(den, { wakeVia: roku });
+    await a.hub.update(den, { wakeVia: roku, favorites: ['netflix'] });
     await a.hub.scenes.create({ name: 'Cartoons', steps: [{ target: [roku], action: 'power', args: { on: true } }, { target: [den], action: 'volume', args: { level: 12 } }] });
 
     const made = await a.hub.handoff.create();
@@ -183,6 +183,7 @@ test('share → join: phone B gets every paired TV with its keys and the scenes;
     const bDen = b.hub.tvs.find((t) => t.name === 'Den');
     assert.deepEqual(bDen.credentials, a.hub.get(den).credentials, 'same pairing, no Allow prompt');
     assert.equal(bDen.wakeVia, b.hub.tvs.find((t) => t.name === 'Kids Roku').id);
+    assert.deepEqual(bDen.favorites, ['netflix']);
     assert.equal(b.hub.driver(bDen.id).started, 1, 'the driver starts at once');
     assert.equal(got.scenes, 1, 'Cartoons comes along; the starter scenes were already here');
     const cartoons = b.hub.scenes.scenes.find((s) => s.name === 'Cartoons');

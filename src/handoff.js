@@ -82,6 +82,8 @@ export function parseInvite(text) {
 
 // ── what goes, what comes in ──
 const json = (v) => JSON.parse(JSON.stringify(v ?? null));
+export const isAppId = (v) => typeof v === 'string' && /^[\w.-]{1,128}$/.test(v);
+export const isFavorites = (v) => Array.isArray(v) && v.length <= 100 && v.every(isAppId);
 const clean = (s, max = 60) => String(s ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, max);
 
 // Paired TVs (their whole store record, keys included) and every scene.
@@ -109,6 +111,7 @@ export function sanitizeTv(t) {
   tv.model = clean(t.model);
   tv.macs = (Array.isArray(t.macs) ? t.macs : []).filter(isMac).map((m) => m.toLowerCase()).slice(0, 4);
   if (tv.wakeVia !== undefined && (typeof tv.wakeVia !== 'string' || !/^[\w-]{1,80}$/.test(tv.wakeVia))) delete tv.wakeVia;
+  if (tv.favorites !== undefined && !isFavorites(tv.favorites)) delete tv.favorites;
   return tv;
 }
 
