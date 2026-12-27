@@ -238,7 +238,7 @@ export function createHousehold({ api, note, isDemo = false }) {
       <p class="sub small mono">${n} phone${n === 1 ? '' : 's'} · the computer running Hearth is always in</p>
       <div class="sheet-actions">
         ${data.demo ? '<span></span>' : '<button type="button" class="ghost" data-press="up" data-house="new-code">New code</button>'}
-        <button type="button" class="cta small" data-close>Done</button>
+        <button type="button" class="cta small" data-press="up" data-close>Done</button>
       </div>`;
     for (const input of sheet.querySelectorAll('.ph-name')) {
       input.addEventListener('keydown', (e) => e.key === 'Enter' && input.blur());

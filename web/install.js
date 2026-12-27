@@ -131,7 +131,7 @@ export function createInstall({ api, note, isDemo = false, invite = async () => 
       <ol class="inst-steps">${s.list
         .map(([icon, title, sub], i) => `<li style="--i:${i}"><span class="inst-ico">${icon}</span><span><b class="t">${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></li>`)
         .join('')}</ol>
-      <div class="sheet-actions"><button type="button" class="ghost" data-press="up" data-install="share">Send to family</button><button type="button" class="cta small" data-close>Got it</button></div>`;
+      <div class="sheet-actions"><button type="button" class="ghost" data-press="up" data-install="share">Send to family</button><button type="button" class="cta small" data-press="up" data-close>Got it</button></div>`;
     if (!sheet.open) sheet.showModal();
   }
 
@@ -165,7 +165,7 @@ export function createInstall({ api, note, isDemo = false, invite = async () => 
           : isPhone() ? `<a class="cta wide" href="${esc(smsHref(`${SHARE_TEXT} ${shareLink}`))}">Send with Messages…</a>` : ''}
         <button type="button" class="ghost wide" data-press="up" data-install="copy">Copy link</button>
       </div>
-      <div class="sheet-actions"><button type="button" class="ghost" data-press="up" data-install="open">How to install</button><button type="button" class="cta small" data-close>Done</button></div>`;
+      <div class="sheet-actions"><button type="button" class="ghost" data-press="up" data-install="open">How to install</button><button type="button" class="cta small" data-press="up" data-close>Done</button></div>`;
     if (!sheet.open) sheet.showModal();
   }
 

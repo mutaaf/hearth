@@ -216,6 +216,8 @@ const SLOP = 14;
 
 export function pressable(root, handler) {
   let active = null;
+  let pressed = null;
+  let releasedAt = 0;
 
   const clear = () => {
     if (!active) return;
@@ -227,6 +229,7 @@ export function pressable(root, handler) {
 
   root.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('[data-press]');
+    pressed = el;
     if (!el || el.disabled || !root.contains(el) || e.button > 0) return;
     clear();
     const mode = el.dataset.press;
@@ -282,12 +285,23 @@ export function pressable(root, handler) {
     }
     clear();
   };
-  root.addEventListener('pointerup', (e) => release(e, false));
+  root.addEventListener('pointerup', (e) => {
+    release(e, false);
+    releasedAt = performance.now(); // after the handler: the click waits for it
+  });
   root.addEventListener('pointercancel', (e) => release(e, true));
   // Long presses must not open the browser's context menu or text selection.
   root.addEventListener('contextmenu', (e) => {
     if (e.target.closest('[data-press], .pad')) e.preventDefault();
   });
+  // Presses act before the browser sends the tap's click, which then lands on
+  // whatever just opened under the finger: a sheet's backdrop would close it.
+  root.addEventListener('click', (e) => {
+    const late = performance.now() - releasedAt > 500;
+    if (!pressed || late || e.detail === 0 || pressed.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
   // Keyboard users: Enter/Space on a focused button is a normal press.
   root.addEventListener('click', (e) => {
     const el = e.target.closest('[data-press]');
