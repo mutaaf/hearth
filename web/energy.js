@@ -9,6 +9,7 @@
 // keeps only the numbers.
 import { BILL_LIMITS, chargeLines } from './vendor/bill-schema.js';
 import { loadAi } from './health.js';
+import { icon } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const CENTS = new Set(['USD', 'CAD', 'AUD', 'NZD', 'EUR']);
@@ -109,7 +110,7 @@ export function createEnergy({ root, api, note, haptic, feedback, demo, getTvs }
             <p class="mono en-fine">${b.confidence === 'high' ? 'Read clearly' : b.confidence === 'low' ? 'A rough read: check it' : 'Partly worked out'}${b.via ? ` · ${esc(b.via.replace(/^@cf\/[\w-]+\//, ''))}` : ''}</p>` : ''}
         </div>
         <div class="en-price-actions">
-          ${ai.on ? `<button type="button" class="cta small" data-press="up" data-en="add">${b ? 'New bill' : '⚡ Add your power bill'}</button>` : ''}
+          ${ai.on ? `<button type="button" class="cta small" data-press="up" data-en="add">${b ? 'New bill' : `${icon('bolt')} Add your power bill`}</button>` : ''}
           <button type="button" class="ghost small" data-press="up" data-en="type">Type it</button>
           ${src !== 'default' ? '<button type="button" class="ghost small" data-press="confirm" data-en="forget"><span class="charge" aria-hidden="true"></span>Hold to forget</button>' : ''}
         </div>

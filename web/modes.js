@@ -12,6 +12,7 @@ import { feedback, haptic } from './feel.js';
 import { keyMemory, phaseOf } from './playback.js';
 import { createStream } from './stream.js';
 import { track } from './analytics.js';
+import { icon } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -49,7 +50,7 @@ export function activityBadge(t) {
   if (a.kind === 'off') return '';
   const k = KINDS[a.kind] ?? KINDS.unknown;
   const time = ['home', 'idle'].includes(a.kind) ? '' : ago(a.since);
-  return `<span class="act-badge act-${a.kind}" title="${esc(`${describe(a)} (${Math.round(a.confidence * 100)}% sure, from ${a.source})`)}"><i>${k.emoji}</i><b>${esc(describe(a))}</b>${time ? `<small>${time}</small>` : ''}</span>`;
+  return `<span class="act-badge act-${a.kind}" title="${esc(`${describe(a)} (${Math.round(a.confidence * 100)}% sure, from ${a.source})`)}"><i>${icon(k.icon)}</i><b>${esc(describe(a))}</b>${time ? `<small>${time}</small>` : ''}</span>`;
 }
 
 // Hero line: "Right now: 2 games, 1 browser, 1 streaming".
@@ -149,14 +150,14 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
         <span class="tp-hint mono" id="tpHint">Slide to point · tap to click · two fingers to scroll</span>
       </div>
       <div class="tp-keys">
-        <button type="button" class="tp-key" data-press="down" data-key="back" aria-label="Back">← Back</button>
+        <button type="button" class="tp-key" data-press="down" data-key="back" aria-label="Back">Back</button>
         <button type="button" class="tp-key" data-tp="click" aria-label="Click">Click</button>
         <button type="button" class="tp-key" data-press="down" data-key="home" aria-label="Home">Home</button>
       </div>
       <form class="kb-bar" id="kbForm" autocomplete="off">
         <input id="kbInput" placeholder="Type on the TV…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Type on the TV">
-        <button type="button" data-kb="backspace" aria-label="Delete">⌫</button>
-        <button type="submit" aria-label="Enter">↵</button>
+        <button type="button" data-kb="backspace" aria-label="Delete">${icon('erase')}</button>
+        <button type="submit" aria-label="Enter">${icon('enter')}</button>
       </form>
     </section>
     <section class="mode-panel" id="p-gamepad" aria-label="Gamepad">
@@ -170,11 +171,11 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
         </div>
         <div class="gp-main">
           <div class="gp-dpad" aria-label="D-pad">
-            <button type="button" class="u" data-press="repeat" data-key="up" aria-label="Up">▲</button>
-            <button type="button" class="l" data-press="repeat" data-key="left" aria-label="Left">◀</button>
+            <button type="button" class="u" data-press="repeat" data-key="up" aria-label="Up">${icon('play')}</button>
+            <button type="button" class="l" data-press="repeat" data-key="left" aria-label="Left">${icon('play')}</button>
             <span class="c" aria-hidden="true"></span>
-            <button type="button" class="r" data-press="repeat" data-key="right" aria-label="Right">▶</button>
-            <button type="button" class="d" data-press="repeat" data-key="down" aria-label="Down">▼</button>
+            <button type="button" class="r" data-press="repeat" data-key="right" aria-label="Right">${icon('play')}</button>
+            <button type="button" class="d" data-press="repeat" data-key="down" aria-label="Down">${icon('play')}</button>
           </div>
           <div class="gp-mid">
             <button type="button" data-press="down" data-key="menu">SELECT</button>
@@ -258,7 +259,7 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
     const k = KINDS[a.kind] ?? KINDS.unknown;
     const chip = $('#actChip');
     chip.className = `act-chip act-${a.kind}`;
-    chip.querySelector('i').textContent = k.emoji;
+    chip.querySelector('i').innerHTML = icon(k.icon);
     chip.querySelector('b').textContent = t.paired ? describe(a) : 'Not connected';
     chip.querySelector('small').textContent = ['off', 'home', 'idle'].includes(a.kind) ? '' : ago(a.since);
     remote.dataset.activity = a.kind;

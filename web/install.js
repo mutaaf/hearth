@@ -4,6 +4,7 @@
 // person can send it to the whole family.
 import { canShare, copy as copyText, isPhone, smsHref } from './native.js';
 import { feedback, haptic } from './feel.js';
+import { icon } from './icons.js';
 
 const ua = navigator.userAgent;
 const iPad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -199,7 +200,7 @@ export function createInstall({ api, note, isDemo = false, invite = async () => 
     el.innerHTML = `<img src="icons/icon-180.png" alt="" width="44" height="44">
       <span><b>Add Hearth to your ${iPad ? 'iPad' : ios ? 'iPhone' : 'home screen'}</b><small class="mono">Opens like a real app · 10 seconds</small></span>
       <button type="button" class="cta small" data-press="up" data-install="open">How</button>
-      <button type="button" class="x" data-press="up" data-install="dismiss" aria-label="Not now">✕</button>`;
+      <button type="button" class="x" data-press="up" data-install="dismiss" aria-label="Not now">${icon('close')}</button>`;
     document.querySelector('#house .hero')?.after(el);
   }
 

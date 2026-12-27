@@ -2,6 +2,7 @@
 // The action bar replaces the dock in the thumb zone; every TV reports back
 // with its own ✓ / ✕ chip.
 import { feedback, haptic } from './feel.js';
+import { icon } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const QUICK_MSGS = ['Dinner’s ready! 🍽️', 'Screens off in 10 minutes ⏰', 'Bedtime 🌙', 'Homework first 📚'];
@@ -31,8 +32,8 @@ export function createBulk({ api, getTvs, render, note, openEdit, saveAsScene })
     const n = list.length;
     const any = n > 0;
     const canSay = list.some((t) => t.capabilities?.toast);
-    const btn = (action, icon, label, extra = '') =>
-      `<button type="button" class="bulk-act" data-press="up" data-bulk="${action}" ${any ? '' : 'disabled'} ${extra}><span>${icon}</span><small>${label}</small></button>`;
+    const btn = (action, ico, label, extra = '') =>
+      `<button type="button" class="bulk-act" data-press="up" data-bulk="${action}" ${any ? '' : 'disabled'} ${extra}><span>${ico}</span><small>${label}</small></button>`;
     bar.innerHTML = `
       <div class="bulk-head">
         <b>${n ? `${n} selected` : 'Tap TVs to select'}</b>
@@ -42,18 +43,18 @@ export function createBulk({ api, getTvs, render, note, openEdit, saveAsScene })
       </div>
       ${results.length ? `<div class="bulk-results">${results.map((r) => `<span class="chip-result ${r.ok ? 'res-ok' : 'res-bad'}" title="${esc(r.error ?? '')}">${r.ok ? '✓' : '✕'} ${esc(r.name)}${r.ok ? '' : ` · ${esc(r.error)}`}</span>`).join('')}</div>` : ''}
       <div class="bulk-actions">
-        ${btn('on', '⏻', 'On')}
-        ${btn('off', '⏼', 'Off')}
-        ${btn('mute', '🔇', 'Mute')}
-        ${btn('unmute', '🔈', 'Unmute')}
-        ${btn('volume', '🎚️', 'Volume')}
-        ${btn('app', '▦', 'Open app')}
-        ${canSay ? btn('say', '💬', 'Say') : ''}
-        ${btn('room', '🏷️', n === 1 ? 'Rename' : 'Room')}
-        ${n === 1 ? btn('settings', '⚙️', 'Settings') : ''}
-        ${btn('fix', '🩺', 'Fix')}
-        ${btn('scene', '✨', 'Save scene')}
-        <button type="button" class="bulk-act danger hold" data-press="confirm" data-bulk="forget" ${any ? '' : 'disabled'}><span class="charge" aria-hidden="true"></span><span>🗑️</span><small>Hold: forget</small></button>
+        ${btn('on', icon('power'), 'On')}
+        ${btn('off', icon('off'), 'Off')}
+        ${btn('mute', icon('mute'), 'Mute')}
+        ${btn('unmute', icon('sound'), 'Unmute')}
+        ${btn('volume', icon('level'), 'Volume')}
+        ${btn('app', icon('grid'), 'Open app')}
+        ${canSay ? btn('say', icon('chat'), 'Say') : ''}
+        ${btn('room', icon('tag'), n === 1 ? 'Rename' : 'Room')}
+        ${n === 1 ? btn('settings', icon('gear'), 'Settings') : ''}
+        ${btn('fix', icon('pulse'), 'Fix')}
+        ${btn('scene', icon('spark'), 'Save scene')}
+        <button type="button" class="bulk-act danger hold" data-press="confirm" data-bulk="forget" ${any ? '' : 'disabled'}><span class="charge" aria-hidden="true"></span><span>${icon('trash')}</span><small>Hold: forget</small></button>
       </div>`;
   }
 

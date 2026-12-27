@@ -5,16 +5,16 @@
 // appTitle, inputLabel } }. Output: { kind, label, source, confidence }.
 
 export const KINDS = {
-  game: { emoji: '🎮', verb: 'Playing', word: 'game' },
-  console: { emoji: '🎮', verb: 'Playing', word: 'game' },
-  browser: { emoji: '🌐', verb: 'Browsing', word: 'browser' },
-  streaming: { emoji: '🍿', verb: 'Watching', word: 'streaming' },
-  'live-tv': { emoji: '📺', verb: 'Live TV', word: 'live TV' },
-  music: { emoji: '🎵', verb: 'Listening', word: 'music' },
-  home: { emoji: '🏠', verb: 'Home screen', word: 'home screen' },
-  idle: { emoji: '💤', verb: 'Idle', word: 'idle' },
-  off: { emoji: '⏻', verb: 'Off', word: 'off' },
-  unknown: { emoji: '✨', verb: 'On', word: 'on' },
+  game: { icon: 'game', verb: 'Playing', word: 'game' },
+  console: { icon: 'game', verb: 'Playing', word: 'game' },
+  browser: { icon: 'globe', verb: 'Browsing', word: 'browser' },
+  streaming: { icon: 'film', verb: 'Watching', word: 'streaming' },
+  'live-tv': { icon: 'antenna', verb: 'Live TV', word: 'live TV' },
+  music: { icon: 'music', verb: 'Listening', word: 'music' },
+  home: { icon: 'home', verb: 'Home screen', word: 'home screen' },
+  idle: { icon: 'moon', verb: 'Idle', word: 'idle' },
+  off: { icon: 'power', verb: 'Off', word: 'off' },
+  unknown: { icon: 'tv', verb: 'On', word: 'on' },
 };
 
 // Exact app ids first (most confident), then title keywords.

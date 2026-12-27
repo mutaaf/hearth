@@ -10,6 +10,7 @@ import { feedback, haptic } from './feel.js';
 import { track } from './analytics.js';
 import { quip } from './quips.js';
 import { createShortcutsGuide, shortcutsAvailable } from './shortcuts.js';
+import { icon } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const EMOJI = ['🌙', '🍿', '📚', '☀️', '🎮', '🏈', '🧸', '🎉', '🛋️', '🍽️', '🎬', '✨'];
@@ -18,14 +19,14 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const APP_SUGGESTIONS = ['Netflix', 'YouTube', 'YouTube TV', 'Disney+', 'Prime Video', 'Hulu', 'Max', 'Peacock', 'Paramount+', 'ESPN', 'Apple TV', 'Spotify', 'Plex', 'YouTube Kids'];
 // The step builder's "What?" buttons → stored step.
 const WHAT = {
-  on: { label: 'Turn on', icon: '⏻', action: 'power', args: { on: true } },
-  off: { label: 'Turn off', icon: '⏼', action: 'power', args: { on: false } },
-  volume: { label: 'Volume', icon: '🎚️', action: 'volume', args: { level: 20 } },
-  mute: { label: 'Mute', icon: '🔇', action: 'mute', args: { on: true } },
-  unmute: { label: 'Unmute', icon: '🔈', action: 'mute', args: { on: false } },
-  launch: { label: 'Open app', icon: '▦', action: 'launch', args: { title: 'Netflix' } },
-  say: { label: 'Say', icon: '💬', action: 'say', args: { message: 'Bedtime 🌙' } },
-  wait: { label: 'Wait', icon: '⏳', action: 'wait', args: { seconds: 5 } },
+  on: { label: 'Turn on', icon: 'power', action: 'power', args: { on: true } },
+  off: { label: 'Turn off', icon: 'off', action: 'power', args: { on: false } },
+  volume: { label: 'Volume', icon: 'level', action: 'volume', args: { level: 20 } },
+  mute: { label: 'Mute', icon: 'mute', action: 'mute', args: { on: true } },
+  unmute: { label: 'Unmute', icon: 'sound', action: 'mute', args: { on: false } },
+  launch: { label: 'Open app', icon: 'grid', action: 'launch', args: { title: 'Netflix' } },
+  say: { label: 'Say', icon: 'chat', action: 'say', args: { message: 'Bedtime 🌙' } },
+  wait: { label: 'Wait', icon: 'clock', action: 'wait', args: { seconds: 5 } },
 };
 const STEP_ACTIONS = ['power', 'volume', 'mute', 'launch', 'input', 'say', 'key', 'wait'];
 
@@ -224,7 +225,7 @@ export function createScenes({ api, getTvs, note }) {
     const failed = say.phase === 'error';
     return `
       <div class="setup-top">
-        <button type="button" class="icon-btn" data-press="up" data-ed="close" aria-label="Close">✕</button><span></span>
+        <button type="button" class="icon-btn" data-press="up" data-ed="close" aria-label="Close">${icon('close')}</button><span></span>
       </div>
       <div class="ed-body wake-sheet say">
         <div class="wake-sky say-sky" aria-hidden="true"><canvas></canvas><div class="wake-glow"></div></div>
@@ -237,7 +238,7 @@ export function createScenes({ api, getTvs, note }) {
       </div>
       <div class="ed-save say-actions">
         <button type="button" class="ghost" data-press="up" data-ed="buttons" ${thinking ? 'disabled' : ''}>Build it with buttons</button>
-        <button type="button" class="cta big" data-press="up" data-ed="make" ${thinking ? 'disabled' : ''}>✨ Make it</button>
+        <button type="button" class="cta big" data-press="up" data-ed="make" ${thinking ? 'disabled' : ''}>${icon('spark')} Make it</button>
       </div>`;
   }
 
@@ -312,12 +313,12 @@ export function createScenes({ api, getTvs, note }) {
     const sch = draft.schedule;
     editor.innerHTML = `
       <div class="setup-top">
-        <button type="button" class="icon-btn" data-press="up" data-ed="close" aria-label="Close">✕</button>
+        <button type="button" class="icon-btn" data-press="up" data-ed="close" aria-label="Close">${icon('close')}</button>
         ${draft.id ? '<button type="button" class="danger hold" data-press="confirm" data-ed="delete"><span class="charge" aria-hidden="true"></span>Hold to delete</button>' : '<span></span>'}
       </div>
       <div class="ed-body">
         <h2>${draft.id ? 'Edit scene' : 'New scene'}</h2>
-        ${say?.phase === 'made' ? `<div class="wake-ai wake-sheet say-made"><p class="wake-ai-head mono">✨ Made from what you said</p><p>${esc(say.summary || 'Here are the steps.')}</p><button type="button" class="ghost small" data-press="up" data-ed="again">Say it differently</button></div>` : ''}
+        ${say?.phase === 'made' ? `<div class="wake-ai wake-sheet say-made"><p class="wake-ai-head mono">${icon('spark')} Made from what you said</p><p>${esc(say.summary || 'Here are the steps.')}</p><button type="button" class="ghost small" data-press="up" data-ed="again">Say it differently</button></div>` : ''}
         <div class="ed-name">
           <span class="ed-emoji-now">${esc(draft.emoji)}</span>
           <input id="edName" maxlength="40" value="${esc(draft.name)}" aria-label="Scene name" autocomplete="off">
@@ -329,9 +330,9 @@ export function createScenes({ api, getTvs, note }) {
           ${draft.steps
             .map(
               (st, i) => `<li><span>${esc(describe(st))}</span>
-                <button type="button" data-press="up" data-ed="up" data-i="${i}" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
-                <button type="button" data-press="up" data-ed="down" data-i="${i}" aria-label="Move down" ${i === draft.steps.length - 1 ? 'disabled' : ''}>↓</button>
-                <button type="button" data-press="up" data-ed="del" data-i="${i}" aria-label="Remove">✕</button></li>`,
+                <button type="button" data-press="up" data-ed="up" data-i="${i}" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${icon('arrow')}</button>
+                <button type="button" data-press="up" data-ed="down" data-i="${i}" aria-label="Move down" ${i === draft.steps.length - 1 ? 'disabled' : ''}>${icon('arrow')}</button>
+                <button type="button" data-press="up" data-ed="del" data-i="${i}" aria-label="Remove">${icon('close')}</button></li>`,
             )
             .join('') || '<li class="empty-step">No steps yet. Add one below.</li>'}
         </ol>
@@ -348,7 +349,7 @@ export function createScenes({ api, getTvs, note }) {
       <div class="ed-save">
         ${tryLine()}
         <div class="say-actions">
-          ${draft.steps.length ? `<button type="button" class="ghost" data-press="up" data-ed="try" ${trying && !trying.done ? 'disabled' : ''}>▶ Try it now</button>` : ''}
+          ${draft.steps.length ? `<button type="button" class="ghost" data-press="up" data-ed="try" ${trying && !trying.done ? 'disabled' : ''}>${icon('play')} Try it now</button>` : ''}
           <button type="button" class="cta big" data-press="up" data-ed="save">Save scene</button>
         </div>
       </div>`;
@@ -381,7 +382,7 @@ export function createScenes({ api, getTvs, note }) {
     if (b.what === 'say') detail = `<input id="bVal" maxlength="120" value="${esc(b.args.message)}" autocomplete="off">`;
     return `<div class="ed-builder">
       <p class="mono ed-q">1 · What?</p>
-      <div class="ed-what">${Object.entries(WHAT).map(([k, w]) => `<button type="button" class="${k === b.what ? 'active' : ''}" data-press="up" data-ed="what" data-v="${k}"><span>${w.icon}</span><small>${w.label}</small></button>`).join('')}</div>
+      <div class="ed-what">${Object.entries(WHAT).map(([k, w]) => `<button type="button" class="${k === b.what ? 'active' : ''}" data-press="up" data-ed="what" data-v="${k}"><span>${icon(w.icon)}</span><small>${w.label}</small></button>`).join('')}</div>
       ${def.action === 'wait' ? '' : `<p class="mono ed-q">2 · Which TVs?</p>${tvChips}`}
       ${detail ? `<p class="mono ed-q">${def.action === 'wait' ? '2' : '3'} · ${def.label}</p>${detail}` : ''}
       <div class="sheet-actions"><button type="button" class="ghost" data-press="up" data-ed="cancel">Cancel</button><button type="button" class="cta small" data-press="up" data-ed="addstep">Add step</button></div>

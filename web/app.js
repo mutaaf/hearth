@@ -10,7 +10,7 @@ import { plain, quip } from './quips.js';
 import { createEggs } from './eggs.js';
 import { createTour } from './tour.js';
 import { createGuide } from './guide.js';
-import { hydrate, storeIconImg, tvIconImg } from './icons.js';
+import { hydrate, icon, storeIconImg, tvIconImg } from './icons.js';
 import { createInstall } from './install.js';
 import { createAway, keepOffline } from './away.js'; // away: Light Racer
 import { createHousehold } from './household.js'; // who's in the house
@@ -116,7 +116,7 @@ document.querySelector('.masthead .brand')?.addEventListener('click', () => eggs
 // Short by design: 1.6-3 s (errors 3.6 s). The same line again doesn't restart
 // it (a burst of failed presses used to keep one up for good); a finger on it
 // pauses it; a flick in any direction but down, or a tap, sends it away.
-const NOTE_ICON = { error: '!', success: '✓', wake: '⚡', info: '' };
+const NOTE_ICON = { error: '!', success: '✓', wake: icon('bolt'), info: '' };
 const noteMs = (type, text) => (type === 'error' ? 3600 : Math.min(3000, 1600 + text.length * 18));
 const toast = { timer: 0, until: 0, text: '', held: false, hiding: 0 };
 function note(message, kind = false) {
@@ -129,7 +129,7 @@ function note(message, kind = false) {
   if (up && text === toast.text && el.dataset.kind === type) return; // already saying it
   clearTimeout(toast.hiding);
   el.querySelector('.note-text').textContent = text;
-  el.querySelector('.note-ico').textContent = NOTE_ICON[type] ?? '';
+  el.querySelector('.note-ico').innerHTML = NOTE_ICON[type] ?? '';
   el.dataset.kind = type;
   toast.text = text;
   const ms = noteMs(type, text);
@@ -736,7 +736,7 @@ function setupSheets() {
       <button type="button" data-press="up" data-tab="apps">Apps</button>
       <button type="button" data-press="up" data-tab="inputs">Inputs</button>
       <button type="button" data-press="up" data-tab="say" class="say-tab">Say</button>
-      <button type="button" class="close" data-press="up" data-tab="remote" aria-label="Close">✕</button>
+      <button type="button" class="close" data-press="up" data-tab="remote" aria-label="Close">${icon('close')}</button>
     </div>`);
   }
 }

@@ -64,3 +64,6 @@ export function hydrate(root, api) {
       .catch(() => img.remove());
   }
 }
+
+// One of the drawn icons in index.html's sprite, sized by the text around it.
+export const icon = (name) => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;

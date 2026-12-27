@@ -4,7 +4,7 @@
 // there. The server resolves each TV's own app id (src/catalog.js) and answers
 // per TV, so the ✓ / ✕ chips say exactly where it opened and why not.
 import { feedback, haptic } from './feel.js';
-import { brandSvg, hydrate, storeIconImg, tvIconImg } from './icons.js';
+import { brandSvg, hydrate, icon, storeIconImg, tvIconImg } from './icons.js';
 import { track } from './analytics.js';
 import { plain, quip } from './quips.js';
 
@@ -112,7 +112,7 @@ export function createLauncher({ api, note, getTvs, getCurrent, getSelected, isS
     const html = `
       <div class="scenes-head watch-head">
         <h3>Watch on ${esc(where)}</h3>
-        <button type="button" class="wake-toggle mono ${wake ? 'on' : ''}" data-press="up" data-wake-toggle aria-pressed="${wake}">${wake ? '⏻ Wake TVs: on' : '⏻ Wake TVs: off'}</button>
+        <button type="button" class="wake-toggle mono ${wake ? 'on' : ''}" data-press="up" data-wake-toggle aria-pressed="${wake}">${icon('power')} Wake TVs: ${wake ? 'on' : 'off'}</button>
       </div>
       <div class="watch-row" role="list">
         ${ranked

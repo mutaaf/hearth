@@ -6,9 +6,9 @@
 //  - invite(): a one-time link for "Get Hearth on another phone" (install.js).
 // The server keeps the phone's token in an HttpOnly cookie; this file never sees it.
 import { feedback, haptic } from './feel.js';
+import { icon } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m12 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 function ago(t) {
   const s = Math.max(0, (Date.now() - t) / 1000);
@@ -50,7 +50,7 @@ export function createHousehold({ api, note, isDemo = false }) {
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-press="down" data-house="digit" data-d="${n}">${n}</button>`).join('')}
           <span></span>
           <button type="button" data-press="down" data-house="digit" data-d="0">0</button>
-          <button type="button" class="door-del" data-press="repeat" data-house="del" aria-label="Delete">${BACK_ICON}</button>
+          <button type="button" class="door-del" data-press="repeat" data-house="del" aria-label="Delete">${icon('erase')}</button>
         </div>
         <details class="door-help">
           <summary>Where do I find it?</summary>
@@ -230,7 +230,7 @@ export function createHousehold({ api, note, isDemo = false }) {
       </button>
       <ul class="phones">${data.devices
         .map((d) => `<li data-id="${esc(d.id)}">
-          <span class="ph-ico" aria-hidden="true">${/iPad|tablet/i.test(d.name) ? '▭' : /Mac|PC|Linux|Chromebook/.test(d.name) ? '⌨' : '▯'}</span>
+          <span class="ph-ico" aria-hidden="true">${/iPad|tablet/i.test(d.name) ? icon('tablet') : /Mac|PC|Linux|Chromebook/.test(d.name) ? icon('laptop') : icon('phone')}</span>
           <span class="ph-meta"><input class="ph-name" value="${esc(d.name)}" maxlength="40" aria-label="Name of this phone" ${data.demo ? 'disabled' : ''}><small class="mono">${d.current ? 'This phone · ' : ''}${ago(d.lastSeen)}</small></span>
           ${data.demo ? '' : `<button type="button" class="danger hold small" data-press="confirm" data-house="remove" data-id="${esc(d.id)}"><span class="charge" aria-hidden="true"></span>Hold to remove</button>`}
         </li>`)

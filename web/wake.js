@@ -6,6 +6,8 @@
 // for this exact model chips in. An aurora up top tells the story: a signal
 // while it looks or waits, the TV when it comes on, an ember when it didn't.
 
+import { icon } from './icons.js';
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BRAND = { roku: 'Roku', appletv: 'Apple TV' };
@@ -117,7 +119,7 @@ export function createWake({ api, getTv, onSaved = () => {}, feedback = () => {}
           ${p.box.possible === false && !p.box.boxes?.length && p.box.why !== 'This is the box itself.' ? `<li><i>📺</i><span>${esc(p.box.why)}</span></li>` : ''}
         </ul>`}
       <div class="sheet-actions">
-        <button type="button" class="ghost" data-press="up" data-wake="ai">✨ Ask AI about my ${esc(p.model || 'TV')}</button>
+        <button type="button" class="ghost" data-press="up" data-wake="ai">${icon('spark')} Ask AI about my ${esc(p.model || 'TV')}</button>
         ${ways.length ? '' : '<button type="button" class="cta small" data-press="up" data-wake="close">Got it</button>'}
       </div>`);
   }
@@ -305,7 +307,7 @@ export function createWake({ api, getTv, onSaved = () => {}, feedback = () => {}
     if (!host) return;
     if (!inline) sky('hearth-tv', 'ember', 0.7);
     host.innerHTML = lines.length
-      ? `<p class="wake-ai-head mono">${out.ai ? `✨ AI · ${out.ai.cached ? 'saved answer' : 'just now'}${out.ai.confidence ? ` · ${esc(out.ai.confidence)} confidence` : ''}` : '📖 Built-in guide'}</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${out.aiError ? `<p class="wake-small mono">${esc(out.aiError)}</p>` : ''}`
+      ? `<p class="wake-ai-head mono">${out.ai ? `${icon('spark')} AI · ${out.ai.cached ? 'saved answer' : 'just now'}${out.ai.confidence ? ` · ${esc(out.ai.confidence)} confidence` : ''}` : '📖 Built-in guide'}</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${out.aiError ? `<p class="wake-small mono">${esc(out.aiError)}</p>` : ''}`
       : `<p class="wake-small mono">${esc(out.aiError ?? 'No more tips for this model.')}</p>`;
   }
 

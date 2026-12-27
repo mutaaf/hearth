@@ -33,6 +33,7 @@
 }
 .sc-side { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink-soft); opacity: .7; transition: opacity .2s; }
 .sc-side svg { width: 30px; height: 30px; }
+.sc-side svg.ahead { scale: -1 1; }
 .sc-side small { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
 .sc-orb {
   width: clamp(110px, 34vw, 150px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;

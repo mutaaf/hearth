@@ -21,6 +21,7 @@
   background: #000000a6; color: #fff; font-size: 12px; line-height: 1; white-space: nowrap;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 0 0 1px #ffffff22;
 }
+.act-badge i, .act-chip i { display: grid; }
 .act-badge i { font-style: normal; font-size: 14px; }
 .act-badge b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
 .act-badge small { opacity: .7; font-family: var(--mono); font-size: 10px; }
@@ -114,6 +115,7 @@
 .gp-main { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: 'dpad face' 'mid mid'; align-items: center; gap: 18px 8px; }
 .gp-dpad { grid-area: dpad; justify-self: center; display: grid; grid-template-columns: repeat(3, var(--gp, 58px)); grid-template-rows: repeat(3, var(--gp, 58px)); --gp: min(13.5vw, 62px); }
 .gp-dpad button, .gp-dpad .c { background: var(--key); color: var(--key-ink); font-size: 18px; }
+.gp-dpad .u svg { rotate: -90deg; } .gp-dpad .l svg { rotate: 180deg; } .gp-dpad .d svg { rotate: 90deg; }
 .gp-dpad .u { grid-area: 1 / 2; border-radius: 12px 12px 0 0; }
 .gp-dpad .l { grid-area: 2 / 1; border-radius: 12px 0 0 12px; }
 .gp-dpad .c { grid-area: 2 / 2; }
@@ -177,7 +179,7 @@ kbd { display: inline-block; min-width: 22px; padding: 2px 6px; margin: 0 2px; b
 [data-skin="8bit"] :is(.act-chip, .mode-seg, .mode-seg button, .kb-btn, .trackpad, .tp-key, .kb-bar input, .kb-bar button, .gp-shoulders button, .gp-mid button, .mode-note, .kb-card) { border-radius: 0; }
 [data-skin="8bit"] .act-chip, [data-skin="8bit"] .mode-seg button, [data-skin="8bit"] .tp-key, [data-skin="8bit"] .mode-note { font-size: 8px; line-height: 1.6; }
 [data-skin="8bit"] .act-chip { background: var(--lcd-3); color: var(--lcd-0); border: 0; box-shadow: 0 0 0 4px #0c0b10; }
-[data-skin="8bit"] .act-chip small { color: var(--lcd-1); font-size: 7px; }
+[data-skin="8bit"] .act-chip small { color: var(--lcd-1); font-size: 7px; translate: 0 1px; }
 [data-skin="8bit"] .trackpad { background: var(--lcd-2); border: 0; box-shadow: inset 0 0 0 4px var(--lcd-1); }
 [data-skin="8bit"] .tp-hint { color: var(--lcd-0); font-size: 7px; }
 [data-skin="8bit"] kbd { border-radius: 0; font-size: 7px; background: #3a3946; color: #e9e6f2; border-color: #0c0b10; }

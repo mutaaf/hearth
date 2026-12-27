@@ -39,6 +39,7 @@ body.selecting .colophon { padding-bottom: 300px; }
   background: #ffffff12; color: inherit; font-size: 20px; transition: transform .1s, background .15s, opacity .2s;
 }
 .bulk-act small { font-size: 10.5px; font-weight: 600; opacity: .8; }
+.bulk-act svg { font-size: 20px; }
 .bulk-act.pressed { transform: scale(.94); background: #ffffff22; }
 .bulk-act:disabled { opacity: .35; }
 .bulk-act.danger { color: #ff8a7a; }
@@ -95,6 +96,7 @@ body.selecting .colophon { padding-bottom: 300px; }
 .ed-steps li span { flex: 1; min-width: 0; }
 .ed-steps li span::before { counter-increment: step; content: counter(step) '  '; color: var(--signal); font-family: var(--mono); font-size: 12px; }
 .ed-steps li button { width: 44px; height: 44px; border-radius: 12px; font-size: 18px; background: #00000010; color: inherit; }
+.ed-steps [data-ed="down"] svg { rotate: 180deg; }
 .ed-steps li button:disabled { opacity: .25; }
 .ed-steps li.empty-step { color: var(--ink-soft); font-weight: 500; }
 .ed-steps li.empty-step::before, .ed-steps li.empty-step span::before { content: none; }
@@ -171,6 +173,7 @@ body.selecting .colophon { padding-bottom: 300px; }
 [data-skin="8bit"] .ed-body h2 { font-size: 18px; line-height: 1.5; }
 [data-skin="8bit"] .ed-steps li { font-size: 9px; color: #1c1b24; background: var(--body); line-height: 1.6; }
 [data-skin="8bit"] .ed-name input { font-size: 13px; border-radius: 0; }
+[data-skin="8bit"] .ed-what button:not(.active) { color: #1c1b24; }
 
 /* "Run it automatically with Shortcuts" (shortcuts.js; iPhone app only). */
 .ed-shortcuts { display: grid; gap: 8px; justify-items: start; margin-top: 4px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--ink-faint) 12%, transparent); }

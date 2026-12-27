@@ -8,8 +8,7 @@ import { clock, livePosition } from './playback.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const SKIP_ICON = (dir) =>
-  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir < 0 ? 'M12 5a7 7 0 1 1-6.6 9.3' : 'M12 5a7 7 0 1 0 6.6 9.3'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="${dir < 0 ? 'M12 2 8.5 5 12 8' : 'M12 2l3.5 3L12 8'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SKIP_ICON = (dir) => `<svg class="${dir < 0 ? '' : 'ahead'}" aria-hidden="true"><use href="#i-skip"/></svg>`;
 
 export function createStream({ remote, sendKey, getTv, appName, onBrowse }) {
   const panels = remote.querySelector('.panels');

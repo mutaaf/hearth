@@ -5,6 +5,7 @@
 // right there while it keeps looking.
 import { feedback, haptic } from './feel.js';
 import { track } from './analytics.js';
+import { icon } from './icons.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const brandName = (b) => ({ lg: 'LG', samsung: 'Samsung', roku: 'Roku', androidtv: 'Google TV', appletv: 'Apple TV' })[b] ?? 'TV';
@@ -56,7 +57,7 @@ export function createSetup({ root, api, onTv, onClose, note, guide = null, onJo
     root.innerHTML = `
       <div class="setup-top">
         <div class="setup-dots" aria-hidden="true">${DOTS.map((_, i) => `<i class="${i < at ? 'done' : i === at ? 'now' : ''}"></i>`).join('')}</div>
-        <button type="button" class="icon-btn" data-press="up" data-setup="close" aria-label="Close setup">✕</button>
+        <button type="button" class="icon-btn" data-press="up" data-setup="close" aria-label="Close setup">${icon('close')}</button>
       </div>
       <div class="setup-body">${body}</div>`;
   }

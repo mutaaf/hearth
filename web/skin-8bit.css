@@ -24,6 +24,7 @@
   --lcd-3: #9bbc0f;
   --navy: #2d2a6e;
   --px: 4px;
+  --vec: none; --pix: inline;
   --display: 'Press Start 2P', ui-monospace, monospace;
   --mono: 'Press Start 2P', ui-monospace, monospace;
   --shadow: none;
