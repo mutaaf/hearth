@@ -1,6 +1,7 @@
 import { parseLgMedia } from '../../web/playback.js';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import LGTV, { POWER_STATES } from 'lgtv2';
 import WebSocket from 'ws';
 import { Backoff } from '../backoff.js';
@@ -65,6 +66,7 @@ export class LgDriver extends Driver {
   #inputLabels = new Map();
   #client = null;
   #pointer = null;
+  #iconToasts = true;
 
   constructor(tv, opts = {}) {
     super(tv, opts);
@@ -535,11 +537,18 @@ export class LgDriver extends Driver {
 
   // webOS draws toasts with its own font, which has no emoji: a message with
   // one could show up blank. So emoji go, Hearth's flame goes in as the icon,
-  // and curly quotes become plain ones.
+  // and curly quotes become plain ones. webOS 26 never answers a toast
+  // that has an icon, so silence means sending it again without one.
   async toast(message) {
     const text = tvText(message);
     if (!text) throw badRequest('Type a message with some words in it');
-    await this.#request(SSAP.toast, { message: text, iconData: TOAST_ICON, iconExtension: 'png' });
+    if (this.#iconToasts) {
+      await this.#ready(); // connecting doesn't count as silence
+      const answered = this.#request(SSAP.toast, { message: text, iconData: TOAST_ICON, iconExtension: 'png' }).then(() => true);
+      if (await Promise.race([answered, sleep(700, false)])) return;
+    }
+    await this.#request(SSAP.toast, { message: text });
+    this.#iconToasts = false;
   }
 
   // ── Connection doctor: read-only. Waits for the websocket to either
