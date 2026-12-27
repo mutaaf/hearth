@@ -28,6 +28,8 @@ const SSAP = {
   screenOn: 'ssap://com.webos.service.tvpower/power/turnOnScreen',
   toast: 'ssap://system.notifications/createToast',
   systemInfo: 'ssap://system/getSystemInfo',
+  software: 'ssap://com.webos.service.update/getCurrentSWInformation',
+  configs: 'ssap://config/getConfigs',
   network: 'ssap://com.webos.service.connectionmanager/getinfo',
   pointer: 'ssap://com.webos.service.networkinput/getPointerInputSocket',
   power: 'ssap://com.webos.service.tvpower/power/getPowerState',
@@ -585,7 +587,7 @@ export class LgDriver extends Driver {
     const ask = (uri) => this.#client.request(uri).catch((err) => ({ error: err.message }));
     const [system, software, network, volume, power, launchPoints, inputs, foreground] = await Promise.all([
       ask(SSAP.systemInfo),
-      ask('ssap://com.webos.service.update/getCurrentSWInformation'),
+      ask(SSAP.software),
       ask(SSAP.network),
       ask(SSAP.volume),
       ask('ssap://com.webos.service.tvpower/power/getPowerState'),
@@ -593,6 +595,11 @@ export class LgDriver extends Driver {
       ask(SSAP.inputs),
       ask(SSAP.foreground),
     ]);
+    // webOS 26 answers 401 to the update service, whatever permissions we ask for; its config has the version too.
+    if (software.error) {
+      const { configs } = await this.#client.request(SSAP.configs, { configNames: ['tv.nyx.firmwareVersion'] }).catch(() => ({}));
+      if (configs?.['tv.nyx.firmwareVersion']) software.firmwareVersion = configs['tv.nyx.firmwareVersion'];
+    }
     return {
       connected: true,
       url: this.#client.urls?.[0] ?? null,

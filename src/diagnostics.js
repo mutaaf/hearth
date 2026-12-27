@@ -67,7 +67,7 @@ async function brandInfo(tv, driver) {
     return {
       raw: d,
       identity: { model: sys.modelName ?? tv.model, serial: sys.serialNumber ?? null },
-      software: { os: sw.product_name ?? 'webOS', version: [sw.major_ver, sw.minor_ver].filter(Boolean).join('.') || null, build: sw.model_name ?? null, sdk: sys.sdkVersion ?? null, updateAvailable: null },
+      software: { os: sw.product_name ?? 'webOS', version: [sw.major_ver, sw.minor_ver].filter(Boolean).join('.') || sw.firmwareVersion || null, build: sw.model_name ?? null, sdk: sys.sdkVersion ?? null, updateAvailable: null },
       network: { type: net0.wiredInfo?.state === 'connected' ? 'ethernet' : wifi.state === 'connected' ? 'wifi' : null, ssid: wifi.ssid ?? null, signalDbm: null },
       signals: {
         'Power state': d.power?.state ?? null,
