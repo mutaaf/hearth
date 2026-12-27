@@ -65,16 +65,18 @@
   .act-chip { padding: 0 10px; font-size: 12px; }
 }
 
-/* Swap the remote for the right mode (no fighting the app's tabs). */
+/* Swap the remote for the right mode, but only in the Remote section: the
+   bottom bar's other sections look the same in every mode. */
 .mode-panel { display: none; }
-#remote[data-mode="trackpad"] #p-trackpad,
-#remote[data-mode="gamepad"] #p-gamepad { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; animation: fadein .25s ease-out; }
-#remote[data-mode="trackpad"] #p-remote,
-#remote[data-mode="gamepad"] #p-remote,
-#remote[data-mode="trackpad"] .tabs,
-#remote[data-mode="gamepad"] .tabs { display: none !important; }
-#remote[data-mode="trackpad"] .panels,
-#remote[data-mode="gamepad"] .panels { display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(12px + var(--safe-b)); }
+#remote[data-tab="remote"][data-mode="trackpad"] #p-trackpad,
+#remote[data-tab="remote"][data-mode="gamepad"] #p-gamepad { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; animation: fadein .25s ease-out; }
+#remote[data-tab="remote"][data-mode="trackpad"] #p-remote,
+#remote[data-tab="remote"][data-mode="gamepad"] #p-remote { display: none !important; }
+#remote[data-tab="remote"][data-mode="trackpad"] .panels,
+#remote[data-tab="remote"][data-mode="gamepad"] .panels { display: flex; flex-direction: column; overflow: hidden; }
+/* Aurora's bottom bar is the smart dock, which leaves with the D-pad. */
+[data-skin="aurora"] #remote[data-tab="remote"]:not([data-mode="remote"]) .tabs { display: grid; }
+[data-skin="aurora"] #remote[data-tab="remote"]:not([data-mode="remote"]) .panels { padding-bottom: calc(var(--tabs-h) + 18px + var(--safe-b)); }
 .mode-note { margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.45; background: var(--body); border: 1px solid var(--body-edge); color: var(--ink-soft); }
 
 /* ── Trackpad + keyboard ─────────────────────────── */

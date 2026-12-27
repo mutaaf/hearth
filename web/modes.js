@@ -100,7 +100,7 @@ const savePref = (tvId, group, value) => {
 const groupOf = (mode) => (mode === 'trackpad' ? 'browser' : mode === 'gamepad' ? 'game' : null);
 const finePointer = () => matchMedia('(pointer: fine)').matches && !matchMedia('(pointer: coarse)').matches;
 
-export function createModes({ api, getTv, sendKey, note, appName }) {
+export function createModes({ api, getTv, sendKey, note, appName, showRemote }) {
   const remote = document.querySelector('#remote');
   let mode = 'remote';
   let auto = false; // was the current mode chosen for us?
@@ -202,6 +202,7 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
   }
 
   function setMode(next, { isAuto = false, silent = false } = {}) {
+    if (!isAuto) showRemote();
     if (next === mode) {
       auto = auto && isAuto;
       return;
@@ -502,7 +503,7 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
 
   // ── Buttons that aren't plain keys ──
   remote.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-mode], [data-tp], [data-kb], #kbBtn, [data-kb-close]');
+    const el = e.target.closest('.mode-seg [data-mode], [data-tp], [data-kb], #kbBtn, [data-kb-close]');
     if (!el) return;
     if (el.dataset.mode) return setMode(el.dataset.mode);
     if (el.dataset.tp === 'click') return click();
@@ -550,7 +551,7 @@ export function createModes({ api, getTv, sendKey, note, appName }) {
         e.stopPropagation();
         return setMode(['remote', 'stream', 'trackpad', 'gamepad'][Number(e.key) - 1]);
       }
-      if (inField) return;
+      if (inField || remote.dataset.tab !== 'remote') return;
       if (mode === 'trackpad') {
         const arrows = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
         if (arrows[e.key]) return; // the app's handler sends arrows

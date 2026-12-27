@@ -582,6 +582,26 @@ html.scrolled .masthead {
 .demo-bar b { color: var(--signal); font-weight: 600; }
 
 @media (min-width: 720px) { .hero { padding-top: 40px; } }
+/* Phones: the remote fills the screen without scrolling. The pad takes most of
+   the height that's left and the keys share the rest, each up to its full size. */
+@media (orientation: portrait) and (max-height: 979px) {
+  [data-skin="classic"] .mode-bar { margin-top: 6px; }
+  [data-skin="classic"] #remote[data-tab="remote"] .panels { display: flex; flex-direction: column; padding: 6px 0 calc(var(--tabs-h) + 16px + var(--safe-b)); }
+  [data-skin="classic"] .device { flex: 1 0 auto; max-height: 780px; gap: clamp(6px, 1.2dvh, 12px); padding: 8px 14px 14px; }
+  [data-skin="classic"] .device-head { min-height: 44px; }
+  [data-skin="classic"] .power { width: 44px; height: 44px; }
+  [data-skin="classic"] .orb-zone { display: grid; place-items: center; container-type: size; flex: 8 0 120px; max-height: 340px; }
+  [data-skin="classic"] .pad { --pad: min(100cqw, 100cqh); }
+  [data-skin="classic"] .pad-hint { display: none; }
+  [data-skin="classic"] .nav-keys { flex: 1 0 44px; max-height: 64px; margin-top: 0; }
+  [data-skin="classic"] .rockers { flex: 2 0 96px; max-height: 156px; align-items: stretch; }
+  [data-skin="classic"] .transport { flex: 1 0 40px; max-height: 56px; }
+  [data-skin="classic"] :is(.key, .key.flat) { min-height: 0; }
+  [data-skin="classic"] .rocker { height: auto; }
+  [data-skin="classic"] .middle { grid-template-rows: auto 1fr; gap: 8px; }
+  [data-skin="classic"] .key.round { width: 48px; min-height: 48px; }
+  [data-skin="classic"] .meter { height: auto; max-height: 72px; }
+}
 /* Phones on their side: pad left, everything else right. */
 @media (orientation: landscape) and (max-height: 520px) {
   #remote { max-width: 900px; }

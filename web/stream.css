@@ -1,8 +1,7 @@
 /* The Stream Center ("Watch" mode): playback on one screen. */
-#remote[data-mode="stream"] #p-stream { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; animation: fadein .25s ease-out; }
-#remote[data-mode="stream"] #p-remote,
-#remote[data-mode="stream"] .tabs { display: none !important; }
-#remote[data-mode="stream"] .panels { display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(12px + var(--safe-b)); }
+#remote[data-tab="remote"][data-mode="stream"] #p-stream { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; animation: fadein .25s ease-out; }
+#remote[data-tab="remote"][data-mode="stream"] #p-remote { display: none !important; }
+#remote[data-tab="remote"][data-mode="stream"] .panels { display: flex; flex-direction: column; overflow: hidden; }
 
 .sc-now { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .sc-mark {

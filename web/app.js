@@ -410,6 +410,7 @@ function lcdKey(key) {
 function setTab(name) {
   if (name !== tab) track('remote_tab', { tab: name });
   tab = name;
+  $('#remote').dataset.tab = name;
   const aurora = prefs.skin === 'aurora';
   for (const b of document.querySelectorAll('#tabs .tab, .sheet-bar [data-tab]')) b.classList.toggle('active', b.dataset.tab === name);
   // Aurora keeps the orb on screen and slides the other panels up over it.
@@ -1454,7 +1455,7 @@ let modes = null;
 function wire() {
   pressable(document, onPress);
   install.mount();
-  modes = createModes({ api, note, sendKey, getTv: () => tvs.get(current), appName });
+  modes = createModes({ api, note, sendKey, getTv: () => tvs.get(current), appName, showRemote: () => setTab('remote') });
   setupSliders();
   setupSheets();
   gesturePad($('#pad'), {
