@@ -11,7 +11,7 @@
     ['3201907018807', 'Netflix'], ['111299001912', 'YouTube'], ['3201707014489', 'YouTube TV'], ['3201910019365', 'Prime Video'],
     ['3201901017640', 'Disney+'], ['3201601007625', 'Hulu'], ['3201606009684', 'Spotify'],
   ];
-  var LG_CAPS = { volumeLevel: true, inputs: true, toast: true, appIcons: false, pointer: true, keyboard: true };
+  var LG_CAPS = { volumeLevel: true, brightness: true, inputs: true, toast: true, appIcons: false, pointer: true, keyboard: true };
   var SAMSUNG_CAPS = { volumeLevel: false, inputs: false, toast: false, appIcons: false, pointer: true, keyboard: true };
   var ROKU_CAPS = { volumeLevel: false, inputs: false, toast: false, appIcons: false, pointer: false, keyboard: true };
   var GTV_CAPS = { volumeLevel: true, inputs: false, toast: false, appIcons: false, remote: false, pointer: false, keyboard: false };
@@ -84,7 +84,7 @@
       id: id, brand: brand, name: name, room: room, model: model, ip: ip, paired: paired, canWake: true,
       capabilities: { lg: LG_CAPS, samsung: SAMSUNG_CAPS, roku: ROKU_CAPS, androidtv: GTV_CAPS, appletv: ATV_CAPS }[brand],
       since: Date.now() - Math.round(Math.random() * 3 * 3600e3),
-      state: Object.assign({ online: false, power: 'off', volume: null, muted: null, app: null }, state),
+      state: Object.assign({ online: false, power: 'off', volume: null, muted: null, app: null }, brand === 'lg' ? { brightness: 70, pictureMode: 'cinema', pictureModes: ['personalized', 'vivid', 'normal', 'eco', 'cinema', 'game', 'filmMaker', 'expert1', 'expert2'] } : {}, state),
     };
   }
 
@@ -204,7 +204,7 @@
     } else if (name === 'home' && t.brand === 'appletv') {
       change(t, { app: null, appTitle: null, nowPlaying: null, playing: null, media: null });
     } else if (name === 'home' && t.brand === 'lg') {
-      change(t, { app: 'com.webos.app.home', media: null });
+      change(t, { app: t.homeApp || 'com.webos.app.home', appTitle: null, media: null });
     } else if (name === 'source' && t.brand !== 'samsung') {
       throw new Error('The "source" button isn\'t supported on this TV');
     }
@@ -598,6 +598,7 @@
       if (body.name && body.name.trim()) t.name = body.name.trim();
       if (body.room != null) t.room = String(body.room).trim();
       if (body.wakeVia !== undefined) t.wakeVia = body.wakeVia || null;
+      if (body.homeApp !== undefined) t.homeApp = body.homeApp || null;
       emit('tv', t);
       return t;
     }],
@@ -614,6 +615,18 @@
       var t = find(m[1]);
       if (!t.capabilities.volumeLevel) throw new Error('Setting the volume level isn’t supported on this TV');
       change(t, { volume: Math.max(0, Math.min(100, Math.round(Number(body.level) || 0))), muted: false });
+      return { ok: true };
+    }],
+    ['POST', /^\/tvs\/([\w-]+)\/brightness$/, function (m, body) {
+      var t = find(m[1]);
+      if (!t.capabilities.brightness) throw new Error('Setting the brightness isn’t supported on this TV');
+      change(t, { brightness: Math.max(0, Math.min(100, Math.round(Number(body.level) || 0))) });
+      return { ok: true };
+    }],
+    ['POST', /^\/tvs\/([\w-]+)\/picture-mode$/, function (m, body) {
+      // Like the TV: each mode keeps its own brightness.
+      var levels = { personalized: 70, vivid: 100, normal: 80, eco: 50, cinema: 70, game: 90, filmMaker: 60, expert1: 75, expert2: 40 };
+      change(find(m[1]), { pictureMode: body.mode, brightness: levels[body.mode] });
       return { ok: true };
     }],
     ['POST', /^\/tvs\/([\w-]+)\/power$/, function (m, body) {

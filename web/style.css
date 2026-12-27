@@ -376,11 +376,11 @@ html.scrolled .masthead {
 .chip.active { background: var(--key); color: var(--key-ink); border-color: var(--key); }
 .chip.off { opacity: .5; }
 .say { display: flex; gap: 8px; margin-top: 14px; }
-.say input, .fields input {
-  flex: 1; min-width: 0; min-height: 54px; padding: 0 16px; border-radius: 16px; font-size: 17px;
+.say input, .fields input, .fields select {
+  font: inherit; color: inherit; flex: 1; min-width: 0; min-height: 54px; padding: 0 16px; border-radius: 16px; font-size: 17px;
   background: var(--body); border: 1px solid var(--body-edge); outline: none; -webkit-user-select: text; user-select: text;
 }
-.say input:focus, .fields input:focus { border-color: var(--signal); box-shadow: 0 0 0 4px var(--signal-soft); }
+.say input:focus, .fields input:focus, .fields select:focus { border-color: var(--signal); box-shadow: 0 0 0 4px var(--signal-soft); }
 .say button { width: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 21px; background: var(--key); color: var(--key-ink); }
 
 /* ── Remote tab bar ────────────────────────── */

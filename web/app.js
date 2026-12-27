@@ -26,6 +26,8 @@ import { createDoctor } from './doctor.js'; // doctor
 import { createLink } from './link.js';
 import { createWake } from './wake.js';
 import { createShare, inviteIn } from './share.js';
+import { createPicture } from './picture.js';
+import { createLevel, edgeSlider } from './levels.js';
 import { activityBadge, activityOf, createModes, housePalette, paletteFor, renderRightNow } from './modes.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -91,7 +93,7 @@ async function api(method, path, body) {
   }
   // Never hang: pairing, launches that wake TVs, the doctor and AI notes can
   // legitimately take a while; everything else answers in seconds.
-  const slow = /\/(pair|launch|doctor|insights|scan|bulk|power|key|volume|input|wake-test|guide|draft|try)$|^\/handoff\/|^\/ai\/|^\/tvs$|\/run$/.test(path); // keys may wake the TV first
+  const slow = /\/(pair|launch|doctor|insights|scan|bulk|power|key|volume|brightness|picture-mode|input|wake-test|guide|draft|try)$|^\/handoff\/|^\/ai\/|^\/tvs$|\/run$/.test(path); // keys may wake the TV first
   init.signal = AbortSignal.timeout?.(slow ? 90_000 : 15_000);
   let res;
   try {
@@ -381,6 +383,7 @@ function renderRemote() {
   launcher.renderPanel(t);
   renderLcd(t);
   renderAurora(t);
+  picture.draw(t);
   modes?.update(t); // modes.js: activity chip + auto Trackpad/Gamepad
 }
 
@@ -584,144 +587,24 @@ function renderDock(t) {
   }
 }
 
-// The volume slider (aurora): a real slider when the TV can set a level —
-// slide anywhere on it and the fill follows your finger (a full slide is 40
-// steps, so one swipe can't blast the room), with a tick per step. Tap the
-// top/bottom for one step, hold to keep going. TVs that only know up/down get
-// the same feel, one step per notch of slide. Channel is a plain rocker.
-const VOL_SPAN = 40;
-let volDrag = null; // { level } while a finger is sliding
+const getTv = () => (current ? tvs.get(current) : undefined);
+
+// The volume slider (aurora): 40 steps to a full slide, so one swipe can't blast the room.
+const volume = createLevel({ api, note, getTv, field: 'volume', draw: renderVolSlider, rest: (level) => eggs.volume(level) });
+const setsVolume = (t) => Boolean(t?.capabilities?.volumeLevel && t.state?.volume != null);
+const volSlider = edgeSlider($('#volSlider'), {
+  level: volume,
+  getTv,
+  can: setsVolume,
+  span: 40,
+  step: (up, opts) => sendKey(up ? 'volup' : 'voldown', opts),
+});
 function renderVolSlider(t) {
-  const el = $('#volSlider');
-  if (!el) return;
-  const v = volDrag ? volDrag.level : t.state?.volume;
-  const known = v != null && !t.state?.muted;
-  el.classList.toggle('absolute', Boolean(t.capabilities?.volumeLevel && t.state?.volume != null));
-  el.style.setProperty('--level', known ? v / 100 : 0);
-  $('#volVal').textContent = t.state?.muted && !volDrag ? 'mute' : v == null ? 'vol' : v;
-  el.setAttribute('aria-valuenow', v ?? 0);
+  const muted = t.state?.muted && !volume.changing(t);
+  volSlider.draw(t, muted ? 'mute' : volume.of(t) == null ? 'vol' : null);
 }
 
-function setupSliders() {
-  const el = $('#volSlider');
-  if (!el) return;
-  let g = null;
-  let sendTimer = null;
-  let lastSent = null;
-  const tv = () => (current ? tvs.get(current) : null);
-  const absolute = () => {
-    const t = tv();
-    return Boolean(t?.capabilities?.volumeLevel && t.state?.volume != null);
-  };
-  // Send the slid level at most every 150 ms, and once more on release.
-  const sendLevel = (now = false) => {
-    if (!volDrag || volDrag.level === lastSent) return;
-    if (!now && sendTimer) return;
-    const id = current;
-    const level = volDrag.level;
-    lastSent = level;
-    api('POST', `/tvs/${id}/volume`, { level }).catch((err) => note(err.message, true));
-    clearTimeout(sendLevel.egg);
-    sendLevel.egg = setTimeout(() => !volDrag && eggs.volume(level), 700); // where it came to rest
-    if (!now) sendTimer = setTimeout(() => {
-      sendTimer = null;
-      sendLevel();
-    }, 150);
-  };
-  const flash = (up) => {
-    const cap = el.querySelector(up ? '.up' : '.down');
-    cap.classList.remove('hit');
-    void cap.offsetWidth;
-    cap.classList.add('hit');
-  };
-  const stop = () => {
-    if (!g) return;
-    clearTimeout(g.timer);
-    el.classList.remove('active', 'sliding');
-    g = null;
-  };
-  el.addEventListener('pointerdown', (e) => {
-    if (!current || e.button > 0) return;
-    stop();
-    try {
-      el.setPointerCapture(e.pointerId);
-    } catch {}
-    const r = el.getBoundingClientRect();
-    const up = e.clientY < r.top + r.height / 2;
-    g = { id: e.pointerId, y: e.clientY, h: r.height, up, slid: false, steps: 0, timer: 0, delay: 420, start: tv()?.state?.volume ?? 0 };
-    el.classList.add('active');
-    haptic('tick');
-    // Hold without sliding: keep stepping, faster and faster.
-    const again = () => {
-      if (!g || g.slid) return;
-      g.held = true;
-      sendKey(g.up ? 'volup' : 'voldown', { repeat: true });
-      flash(g.up);
-      g.delay = Math.max(80, g.delay * 0.75);
-      g.timer = setTimeout(again, g.delay);
-    };
-    g.timer = setTimeout(again, g.delay);
-  });
-  el.addEventListener('pointermove', (e) => {
-    if (!g || e.pointerId !== g.id || g.held) return;
-    const dy = g.y - e.clientY; // up is positive
-    if (!g.slid && Math.abs(dy) < 8) return;
-    if (!g.slid) {
-      g.slid = true;
-      clearTimeout(g.timer);
-      el.classList.add('sliding');
-    }
-    const steps = Math.round((dy / g.h) * VOL_SPAN);
-    if (absolute()) {
-      const level = Math.max(0, Math.min(100, g.start + steps));
-      if (level !== volDrag?.level) {
-        if (volDrag) haptic('tick');
-        volDrag = { level };
-        renderVolSlider(tv());
-        sendLevel();
-      }
-    } else {
-      // Up/down only: one key per step crossed.
-      while (g.steps < steps) {
-        g.steps++;
-        sendKey('volup', { repeat: true });
-        flash(true);
-      }
-      while (g.steps > steps) {
-        g.steps--;
-        sendKey('voldown', { repeat: true });
-        flash(false);
-      }
-    }
-  });
-  const lift = (e) => {
-    if (!g || e.pointerId !== g.id) return;
-    const { slid, held, up } = g;
-    stop();
-    if (e.type === 'pointercancel') return;
-    if (slid && volDrag) {
-      clearTimeout(sendTimer);
-      sendTimer = null;
-      sendLevel(true);
-      const t = tv();
-      if (t?.state) t.state.volume = volDrag.level; // until the TV confirms
-      volDrag = null;
-      feedback('success');
-      renderVolSlider(tv());
-    } else if (!slid && !held) {
-      sendKey(up ? 'volup' : 'voldown');
-      flash(up);
-    }
-  };
-  el.addEventListener('pointerup', lift);
-  el.addEventListener('pointercancel', lift);
-  el.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      sendKey(e.key === 'ArrowUp' ? 'volup' : 'voldown');
-    }
-  });
-}
+const picture = createPicture({ api, note, getTv, openSheet });
 
 // Sheets over the orb get a segmented bar + a scrim to tap away.
 function setupSheets() {
@@ -950,7 +833,31 @@ function openEdit(id = current) {
   $('#editMeta').textContent = [brandName(t.brand), t.model, t.ip].filter(Boolean).join(' · ');
   doctor.renderCodes($('#codesBox'), t); // doctor
   renderWakeRow(t);
+  picture.renderSetting(t);
+  renderHomeApp(t);
   openSheet('#editSheet');
+}
+
+// TV settings, LG only: what Home on this remote opens. The saved choice stays
+// listed even when the TV can't be asked for its apps.
+function renderHomeApp(t) {
+  $('#homeAppRow').hidden = t.brand !== 'lg';
+  if (t.brand !== 'lg') return;
+  const select = $('#editHomeApp');
+  const fill = (apps, chosen) => {
+    const list = [...apps].sort((a, b) => a.title.localeCompare(b.title));
+    if (chosen && !list.some((a) => a.id === chosen)) list.push({ id: chosen, title: chosen });
+    select.replaceChildren(new Option('LG Home', ''), ...list.map((a) => new Option(a.title, a.id)));
+    select.value = chosen;
+  };
+  fill(appCache.get(t.id) ?? [], t.homeApp ?? '');
+  if (!t.state?.online || !t.paired) return;
+  api('GET', `/tvs/${t.id}/apps`)
+    .then((apps) => {
+      appCache.set(t.id, apps);
+      if (editing === t.id) fill(apps, select.value);
+    })
+    .catch(() => {});
 }
 
 // TV settings: one row that says how this TV turns on, and opens the coach.
@@ -1288,6 +1195,8 @@ function onPress(el, info) {
   if (d.ed !== undefined || d.scene || d.sceneNew) return scenes.handle(el, info);
   if (d.launch || d.launchAll || d.launchMode || d.wakeToggle !== undefined) return launcher.handle(el, info);
   if (d.key) return sendKey(d.key, { ...(info.long ? { hold: info.held } : {}), repeat: info.repeat });
+  if (d.bright) return picture.press(d.bright, info);
+  if (d.picture) return picture.setMode(d.picture);
   if (d.quick) {
     const t = tvs.get(d.quick);
     return power(t.id, !isOn(t));
@@ -1393,6 +1302,10 @@ function onPress(el, info) {
     case 'tv-health-now':
       haptic('tap');
       return health.openTv(current);
+    case 'picture':
+      return picture.open();
+    case 'rail':
+      return picture.toggleRail();
     case 'edit':
       haptic('tap');
       return openEdit();
@@ -1455,7 +1368,6 @@ function wire() {
   pressable(document, onPress);
   install.mount();
   modes = createModes({ api, note, sendKey, getTv: () => tvs.get(current), appName });
-  setupSliders();
   setupSheets();
   gesturePad($('#pad'), {
     send: (key, opts) => sendKey(key, opts),
@@ -1520,7 +1432,11 @@ function wire() {
   $('#editForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      const tv = await api('PATCH', `/tvs/${editing}`, { name: $('#editName').value, room: $('#editRoom').value });
+      const tv = await api('PATCH', `/tvs/${editing}`, {
+        name: $('#editName').value,
+        room: $('#editRoom').value,
+        ...($('#homeAppRow').hidden ? {} : { homeApp: $('#editHomeApp').value }),
+      });
       tvs.set(tv.id, tv);
       feedback('success');
       $('#editSheet').close();

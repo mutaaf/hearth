@@ -12,7 +12,7 @@ import { Insights } from './llm.js';
 import { instrument, Telemetry } from './telemetry.js';
 import { billRequest, Energy } from './energy.js';
 import { WAKE_BOXES } from './wake-plan.js';
-import { exportHouse, Handoff, planImport } from './handoff.js';
+import { isAppId, exportHouse, Handoff, planImport } from './handoff.js';
 
 
 // Ports a TV listens on even before it's paired: enough to tell "on" from
@@ -160,6 +160,7 @@ export class Hub extends EventEmitter {
       paired: Boolean(tv.credentials),
       canWake: Boolean((tv.macs?.length && canBroadcast() !== false) || this.#viaBox(tv)),
       wakeVia: this.#viaBox(tv)?.id ?? null,
+      homeApp: tv.homeApp ?? null,
       powerToggles: Boolean(driver?.powerToggles),
       capabilities: driver?.capabilities ?? {},
       state: driver?.state ?? { online: false, power: 'unknown' },
@@ -436,6 +437,11 @@ export class Hub extends EventEmitter {
           tv.wakeVia = box.id;
         }
       }
+      if (patch.homeApp !== undefined) {
+        if (patch.homeApp === null || patch.homeApp === '') delete tv.homeApp;
+        else if (isAppId(patch.homeApp)) tv.homeApp = patch.homeApp;
+        else throw badRequest('That doesn’t look like an app on this TV');
+      }
       if (patch.ip !== undefined && patch.ip !== tv.ip) {
         // Drivers bake the address into their connection (and unpaired TVs
         // have a reachability watcher on it); rebuild both.
@@ -519,7 +525,7 @@ export class Hub extends EventEmitter {
             this.#reattach(match, () => {
               match.credentials = JSON.parse(JSON.stringify(inc.credentials));
               match.macs = [...new Set([...(match.macs ?? []), ...inc.macs])];
-              for (const k of ['model', 'atvId', 'atvPort']) if (!match[k] && inc[k]) match[k] = inc[k];
+              for (const k of ['model', 'atvId', 'atvPort', 'homeApp']) if (!match[k] && inc[k]) match[k] = inc[k];
             }),
           );
           this.#apps.delete(match.id);

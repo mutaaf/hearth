@@ -193,7 +193,7 @@ export class Telemetry {
     const r = this.tvs.get(id);
     const now = this.now();
     // Presses only: an icon fetch, a scene's message or a pairing try isn't someone using the TV.
-    const lastCmd = r?.cmds.findLast((c) => now - c.t < 10 * 60_000 && /^(key|power|setVolume|launch|setInput)/.test(c.a));
+    const lastCmd = r?.cmds.findLast((c) => now - c.t < 10 * 60_000 && /^(key|power|setVolume|setBrightness|setPictureMode|launch|setInput)/.test(c.a));
     const trouble = Boolean(lastCmd && !lastCmd.ok && !/isn't supported|not supported/i.test(lastCmd.e ?? ''));
     if (!r?.power.length) return { last: null, autoOff: null, trouble };
     const asks = [];
@@ -363,7 +363,7 @@ export class Telemetry {
 
 // Wrap a driver's public commands so every call is timed and recorded.
 // Brands that don't implement a method keep the base "unsupported" error.
-const METHODS = ['key', 'powerOn', 'powerOff', 'setVolume', 'launch', 'setInput', 'toast', 'apps', 'inputs', 'pair'];
+const METHODS = ['key', 'powerOn', 'powerOff', 'setVolume', 'setBrightness', 'setPictureMode', 'launch', 'setInput', 'toast', 'apps', 'inputs', 'pair'];
 export function instrument(driver, id, telemetry) {
   for (const name of METHODS) {
     const original = driver[name];

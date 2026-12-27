@@ -49,10 +49,10 @@
 [data-skin="8bit"] :focus-visible { outline: 4px solid var(--lcd-3); }
 
 /* Shared pixel chrome */
-[data-skin="8bit"] :is(.icon-btn, .cta, .unit, .nearby, .dock, .dock-btn, .tabs, .tab.active, .switch, .chip, .pick button, .rooms button, .checklist li, .toggle, .skin-card, .sheet, .say input, .fields input, .say button, .pair-banner, .danger, .app-icon, .meter, .key, .rocker, .power, .unit .quick, .unit-pair, .nearby-go, .ghost.pressed) {
+[data-skin="8bit"] :is(.icon-btn, .cta, .unit, .nearby, .dock, .dock-btn, .tabs, .tab.active, .switch, .chip, .pick button, .rooms button, .checklist li, .toggle, .skin-card, .sheet, .say input, .fields input, .fields select, .say button, .pair-banner, .danger, .app-icon, .meter, .key, .rocker, .power, .unit .quick, .unit-pair, .nearby-go, .ghost.pressed) {
   border-radius: 0;
 }
-[data-skin="8bit"] :is(.icon-btn, .unit, .chip, .pick button, .rooms button, .checklist li, .toggle, .skin-card, .say input, .fields input) {
+[data-skin="8bit"] :is(.icon-btn, .unit, .chip, .pick button, .rooms button, .checklist li, .toggle, .skin-card, .say input, .fields input, .fields select) {
   border: 0;
   box-shadow: 0 calc(var(--px) * -1) 0 0 var(--key-edge), 0 var(--px) 0 0 var(--key-edge), calc(var(--px) * -1) 0 0 0 var(--key-edge), var(--px) 0 0 0 var(--key-edge), inset 0 calc(var(--px) * -1) 0 0 #00000033;
   background: var(--body); color: #1c1b24;
@@ -230,7 +230,7 @@
 [data-skin="8bit"] .chip { font-size: 10px; line-height: 1.6; margin: 4px; }
 [data-skin="8bit"] .chips.big .chip, [data-skin="8bit"] .chip.big { font-size: 11px; width: calc(100% - 8px); }
 [data-skin="8bit"] .chip.active, [data-skin="8bit"] #wakeViaPick .chip.active { background: var(--lcd-3); color: var(--lcd-0); }
-[data-skin="8bit"] .say input, [data-skin="8bit"] .fields input { font-size: 12px; margin: 4px; }
+[data-skin="8bit"] .say input, [data-skin="8bit"] .fields input, [data-skin="8bit"] .fields select { font-size: 12px; margin: 4px; }
 [data-skin="8bit"] .say button { background: var(--signal); box-shadow: 0 0 0 4px #0c0b10; margin: 4px; }
 [data-skin="8bit"] .hint { font-size: 8px; line-height: 1.8; }
 

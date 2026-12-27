@@ -104,6 +104,20 @@ test('add by IP probes the address, and rejects junk', async () => {
   assert.equal((await call('POST', '/api/tvs', { ip: '10.0.0.11', brand: 'roku' })).status, 400);
 });
 
+test('the app Home opens: stored, validated, cleared', async () => {
+  const set = (homeApp) => call('PATCH', '/api/tvs/lg-aabbcc000001', { homeApp });
+  const stored = () => hub.get('lg-aabbcc000001').homeApp;
+  assert.equal((await set('org.example.launcher')).body.homeApp, 'org.example.launcher');
+  assert.equal(JSON.parse(readFileSync(path.join(dir, 'tvs.json'), 'utf8')).tvs[0].homeApp, 'org.example.launcher');
+  for (const bad of [5, {}, 'two words', 'x'.repeat(129)]) assert.equal((await set(bad)).status, 400);
+  assert.equal(stored(), 'org.example.launcher');
+  for (const clear of ['', null]) {
+    await set('netflix');
+    assert.equal((await set(clear)).body.homeApp, null);
+    assert.equal(stored(), undefined);
+  }
+});
+
 test('rename, all-off and forget', async () => {
   const renamed = await call('PATCH', '/api/tvs/lg-aabbcc000001', { name: '  Den  ', room: 'Downstairs' });
   assert.equal(renamed.body.name, 'Den');

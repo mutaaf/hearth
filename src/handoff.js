@@ -95,6 +95,8 @@ export function exportHouse(tvs, scenes = []) {
   };
 }
 
+export const isAppId = (v) => typeof v === 'string' && /^[\w.-]{1,128}$/.test(v);
+
 // A TV record from someone else's phone: keep the record, but the fields
 // the hub relies on must look right or the TV is left out.
 export function sanitizeTv(t) {
@@ -109,6 +111,7 @@ export function sanitizeTv(t) {
   tv.model = clean(t.model);
   tv.macs = (Array.isArray(t.macs) ? t.macs : []).filter(isMac).map((m) => m.toLowerCase()).slice(0, 4);
   if (tv.wakeVia !== undefined && (typeof tv.wakeVia !== 'string' || !/^[\w-]{1,80}$/.test(tv.wakeVia))) delete tv.wakeVia;
+  if (tv.homeApp !== undefined && !isAppId(tv.homeApp)) delete tv.homeApp;
   return tv;
 }
 

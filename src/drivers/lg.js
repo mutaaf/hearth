@@ -26,7 +26,10 @@ const SSAP = {
   switchInput: 'ssap://tv/switchInput',
   turnOff: 'ssap://system/turnOff',
   screenOn: 'ssap://com.webos.service.tvpower/power/turnOnScreen',
+  settingDesc: 'ssap://settings/getSystemSettingDesc', // what values a setting can take, and which its menu shows now
   toast: 'ssap://system.notifications/createToast',
+  alert: 'ssap://system.notifications/createAlert',
+  closeAlert: 'ssap://system.notifications/closeAlert',
   systemInfo: 'ssap://system/getSystemInfo',
   network: 'ssap://com.webos.service.connectionmanager/getinfo',
   pointer: 'ssap://com.webos.service.networkinput/getPointerInputSocket',
@@ -35,6 +38,9 @@ const SSAP = {
   deleteText: 'ssap://com.webos.service.ime/deleteCharacters',
   enter: 'ssap://com.webos.service.ime/sendEnterKey',
 };
+
+// The TV's own service, which only the TV itself may call (see #setPicture).
+const LUNA_SET_SETTINGS = 'luna://com.webos.settingsservice/setSystemSettings';
 
 const PAIR_TIMEOUT = 60_000;
 const PIN_TIMEOUT = 120_000;
@@ -56,6 +62,17 @@ export function tvText(message) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 120);
+}
+
+// SDR, HDR and Dolby Vision have their own modes: "cinema", "hdrCinema", "dolbyHdrCinema".
+const rangeOf = (mode) => /^(dolbyHdr|technicolorHdr|hdr)(?=[A-Z])/.exec(mode)?.[0] ?? '';
+
+// The modes the TV's own menu offers for what's on now. Should it mark none
+// for the signal it's showing, every mode of that kind.
+export function offeredModes(all, current) {
+  const shown = all.filter((m) => m.visible).map((m) => m.value);
+  if (shown.includes(current)) return shown;
+  return all.map((m) => m.value).filter((m) => rangeOf(m) === rangeOf(current));
 }
 
 export class LgDriver extends Driver {
@@ -379,6 +396,7 @@ export class LgDriver extends Driver {
     this.emit('connect');
     if (!client || this.#client !== client) return;
     this.#ensureWakeOnLan(client).catch(() => {});
+    this.#closeAlert().catch(() => {});
     client.subscribe(SSAP.volume, (err, res) => {
       if (err || !res) return;
       const v = res.volumeStatus ?? res;
@@ -394,6 +412,17 @@ export class LgDriver extends Driver {
     client.subscribe(SSAP.media, (err, res) => {
       if (err || !res) return;
       this.setState({ media: this.state.power === 'on' ? parseLgMedia(res) : null });
+    });
+    // "OLED light" / "backlight" in the TV's menus. A set that won't say has no slider.
+    client.subscribe(SSAP.getSettings, { category: 'picture', keys: ['backlight'] }, (err, res) => {
+      const level = Number.parseInt(res?.settings?.backlight, 10);
+      if (err || !Number.isFinite(level)) return;
+      this.capabilities = { ...this.capabilities, brightness: true };
+      this.setState({ brightness: level });
+    });
+    // Also changes by itself: each input has its mode, and HDR and Dolby Vision switch to theirs.
+    client.subscribe(SSAP.getSettings, { category: 'picture', keys: ['pictureMode'] }, (err, res) => {
+      if (!err && res?.settings?.pictureMode) this.#gotPictureMode(client, res.settings.pictureMode);
     });
     client.subscribePowerState((err, res) => {
       if (err || !res) return;
@@ -426,16 +455,25 @@ export class LgDriver extends Driver {
     if (Object.keys(info).length) this.onInfo(info);
   }
 
-  // Re-read power, foreground app and volume. Subscriptions normally push
+  async #gotPictureMode(client, pictureMode) {
+    this.setState({ pictureMode });
+    const res = await client.request(SSAP.settingDesc, { category: 'picture', keys: ['pictureMode'] }).catch(() => null);
+    const all = res?.results?.[0]?.values?.arrayExt;
+    if (all && this.state.pictureMode === pictureMode) this.setState({ pictureModes: offeredModes(all, pictureMode) });
+  }
+
+  // Re-read power, foreground app, volume and picture mode. Subscriptions normally push
   // these, but a command or a power transition is worth double-checking.
   async refresh() {
     const client = this.#client;
     if (!client?.connected) return this.#connectNow();
-    const [fg, vol, pw] = await Promise.all([
+    const [fg, vol, pw, pic] = await Promise.all([
       client.request(SSAP.foreground).catch(() => null),
       client.request(SSAP.volume).catch(() => null),
       client.request(SSAP.power).catch(() => null),
+      client.request(SSAP.getSettings, { category: 'picture', keys: ['pictureMode'] }).catch(() => null),
     ]);
+    if (pic?.settings?.pictureMode) this.#gotPictureMode(client, pic.settings.pictureMode);
     const patch = {};
     const power = pw?.state ? (POWER_STATES[pw.state] ?? 'on') : this.state.power;
     if (pw?.state) patch.power = power;
@@ -481,6 +519,15 @@ export class LgDriver extends Driver {
   async key(name) {
     const code = keyCode('lg', name);
     if (!code) throw unsupported(`The "${name}" button`);
+    // A launcher installed on the TV: its own helper only sees the physical remote's Home.
+    if (name === 'home' && this.tv.homeApp) {
+      try {
+        await this.#request(SSAP.launch, { id: this.tv.homeApp });
+        return;
+      } catch (err) {
+        if (err.code !== 'ESSAP') throw err; // ESSAP: the TV said no (the app is gone)
+      }
+    }
     await this.#button(code);
   }
 
@@ -498,6 +545,57 @@ export class LgDriver extends Driver {
 
   async setVolume(level) {
     await this.#request(SSAP.setVolume, { volume: Math.max(0, Math.min(100, Math.round(level))) });
+  }
+
+  // webOS answers 401 when an app writes picture settings, but a TV runs an
+  // alert's onclose itself, with its own rights: open a blank alert and close it.
+  // One at a time, and only the newest value, so a slide can't land out of order.
+  #picture = {}; // waiting to be sent
+  #pictureRun = null;
+  #openAlert = null; // one whose close failed: it would stay over the picture
+  setBrightness(level) {
+    return this.#setPicture({ backlight: String(Math.max(0, Math.min(100, Math.round(level)))) });
+  }
+
+  // The TV answers yes to a mode it can't use, and does nothing: wait until it says it changed.
+  async setPictureMode(mode) {
+    if (!this.state.pictureModes?.includes(mode)) throw new HearthError(400, 'This TV doesn’t offer that picture mode right now');
+    await this.#setPicture({ pictureMode: mode });
+    for (let i = 0; i < 20 && this.state.pictureMode !== mode; i++) await new Promise((r) => setTimeout(r, 100));
+    if (this.state.pictureMode !== mode) throw new HearthError(502, 'The TV didn’t change its picture mode');
+  }
+
+  #setPicture(settings) {
+    Object.assign(this.#picture, settings);
+    this.#pictureRun ??= this.#sendPicture().finally(() => {
+      this.#pictureRun = null;
+      this.#picture = {}; // after a failure, nothing old goes out with the next change
+    });
+    return this.#pictureRun;
+  }
+
+  async #sendPicture() {
+    // The mode goes first: each one keeps its own brightness.
+    for (let key; (key = ['pictureMode', 'backlight'].find((k) => k in this.#picture)); ) {
+      if (this.#openAlert) await this.#closeAlert().catch(() => {}); // someone may have dismissed it
+      const params = { category: 'picture', settings: { [key]: this.#picture[key] } };
+      delete this.#picture[key];
+      const run = { uri: LUNA_SET_SETTINGS, params };
+      const { alertId } = await this.#request(SSAP.alert, {
+        message: ' ',
+        buttons: [{ label: '', onClick: LUNA_SET_SETTINGS, params }],
+        onclose: run,
+        onfail: run,
+      });
+      this.#openAlert = alertId;
+      await this.#closeAlert();
+    }
+  }
+
+  async #closeAlert() {
+    if (!this.#openAlert) return;
+    await this.#request(SSAP.closeAlert, { alertId: this.#openAlert });
+    this.#openAlert = null;
   }
 
   async apps() {

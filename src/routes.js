@@ -96,6 +96,11 @@ export function routes(hub, { version = '0.0.0', friendlyUrl = null } = {}) {
       if (!Number.isFinite(body.level)) throw badRequest('level must be a number 0–100');
       return hub.wakeFor(tv).then(() => hub.driver(tv).setVolume(body.level)).then(() => settled(tv));
     }),
+    r('POST', `/tvs/${id}/brightness`, ([tv], body) => {
+      if (!Number.isFinite(body.level)) throw badRequest('level must be a number 0–100');
+      return hub.wakeFor(tv).then(() => hub.driver(tv).setBrightness(body.level)).then(() => settled(tv));
+    }),
+    r('POST', `/tvs/${id}/picture-mode`, ([tv], body) => hub.wakeFor(tv).then(() => hub.driver(tv).setPictureMode(String(body.mode ?? ''))).then(() => settled(tv))),
     r('GET', `/tvs/${id}/apps`, ([tv], _, url) => hub.apps(tv, { fresh: url.searchParams.has('fresh') })),
     r('POST', `/tvs/${id}/launch`, ([tv], body) => hub.wakeFor(tv).then(() => hub.driver(tv).launch(String(body.id ?? ''))).then(() => settled(tv))),
     r('GET', `/tvs/${id}/inputs`, ([tv]) => hub.driver(tv).inputs()),

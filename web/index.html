@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="share.css">
   <link rel="stylesheet" href="whatsnew.css">
   <link rel="stylesheet" href="announce.css">
+  <link rel="stylesheet" href="picture.css">
 </head>
 <body>
   <!-- Every launch switches on like an old CRT: a scan line, a flash, the ember. -->
@@ -55,6 +56,9 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5.5h3.5v13H7zm6.5 0H17v13h-3.5z" fill="currentColor"/></symbol>
     <symbol id="i-rew" viewBox="0 0 24 24"><path d="M11.5 6.5v11L3 12zm9 0v11L12 12z" fill="currentColor"/></symbol>
     <symbol id="i-ff" viewBox="0 0 24 24"><path d="M12.5 6.5v11L21 12zm-9 0v11L12 12z" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-picture" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="9.5" r="1.7" fill="currentColor"/><path d="m4.5 17 5-4.5 3 2.5 3.5-4 4 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3.5 8 7 12M3.5 8H20M17 12l3.5 4-3.5 4M20.5 16H4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></symbol>
@@ -135,6 +139,7 @@
     <header class="remote-top">
       <a class="icon-btn" href="#/" aria-label="All TVs"><svg><use href="#i-left"/></svg></a>
       <div class="switcher" id="switcher" role="tablist" aria-label="Choose a TV"></div>
+      <button class="icon-btn picture-btn" type="button" data-press="up" data-action="picture" aria-label="Picture"><svg><use href="#i-picture"/></svg></button>
       <button class="icon-btn help-btn" type="button" data-press="up" data-action="tour" aria-label="Show me around"><b aria-hidden="true">?</b></button>
       <button class="icon-btn" type="button" data-press="up" data-action="edit" aria-label="TV settings"><svg><use href="#i-dots"/></svg></button>
     </header>
@@ -192,11 +197,18 @@
           <button type="button" class="orb-key bl aurora-only" data-press="down" data-key="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
           <button type="button" class="orb-key br power-key aurora-only" data-press="long" data-action="power" aria-label="Power (hold: every TV off)"><span class="charge" aria-hidden="true"></span><svg><use href="#i-power"/></svg></button>
           <div class="slider vol aurora-only" id="volSlider" role="slider" tabindex="0" aria-label="Volume: slide up or down, or tap + and −" aria-valuemin="0" aria-valuemax="100">
-            <span class="fill" id="volFill"></span>
+            <span class="fill"></span>
             <span class="cap up" aria-hidden="true">+</span>
-            <span class="val mono" id="volVal" aria-hidden="true">vol</span>
+            <span class="val mono" aria-hidden="true">vol</span>
             <span class="cap down" aria-hidden="true">−</span>
           </div>
+          <div class="slider bright aurora-only" id="brightSlider" role="slider" tabindex="0" aria-label="Brightness: slide up or down, or tap the top or bottom" aria-valuemin="0" aria-valuemax="100">
+            <span class="fill"></span>
+            <span class="cap up" aria-hidden="true"><svg><use href="#i-sun"/></svg></span>
+            <span class="val mono" aria-hidden="true"></span>
+            <span class="cap down" aria-hidden="true"><svg><use href="#i-sun"/></svg></span>
+          </div>
+          <button type="button" class="rail-swap aurora-only" data-press="up" data-action="rail"><svg><use href="#i-swap"/></svg><span class="mono to-ch">ch</span><svg class="to-bright"><use href="#i-sun"/></svg></button>
           <div class="rocker-ch aurora-only" role="group" aria-label="Channel">
             <button type="button" class="cap up" data-press="repeat" data-key="chup" aria-label="Channel up"><svg><use href="#i-chevron"/></svg></button>
             <span class="lbl mono" aria-hidden="true">ch</span>
@@ -241,9 +253,14 @@
             <button type="button" class="key round" data-press="down" data-key="mute" aria-label="Mute"><svg><use href="#i-mute"/></svg></button>
             <div class="meter" id="meter" hidden><div class="meter-fill" id="meterFill"></div><span class="mono" id="meterVal">—</span></div>
           </div>
-          <div class="rocker" aria-label="Channel">
+          <div class="rocker bright" role="group" aria-label="Brightness">
+            <button type="button" data-press="repeat" data-bright="up" aria-label="Brighter">+</button>
+            <button type="button" class="mono rail-switch" data-press="up" data-action="rail"><svg><use href="#i-sun"/></svg><b id="brightVal"></b><svg><use href="#i-swap"/></svg></button>
+            <button type="button" data-press="repeat" data-bright="down" aria-label="Dimmer">−</button>
+          </div>
+          <div class="rocker ch" aria-label="Channel">
             <button type="button" data-press="repeat" data-key="chup" aria-label="Channel up">⌃</button>
-            <span class="mono">ch</span>
+            <button type="button" class="mono rail-switch" data-press="up" data-action="rail">ch<svg><use href="#i-swap"/></svg></button>
             <button type="button" data-press="repeat" data-key="chdown" aria-label="Channel down">⌄</button>
           </div>
         </div>
@@ -311,14 +328,17 @@
   <dialog class="sheet announce-sheet" id="announceSheet"></dialog>
   <!-- "Run it automatically with Shortcuts" from the scene editor (shortcuts.js, iPhone app only) -->
   <dialog class="sheet shortcuts-sheet" id="shortcutsSheet"></dialog>
+  <dialog class="sheet" id="pictureSheet"></dialog>
   <dialog class="sheet" id="editSheet">
     <div class="sheet-grip"></div>
     <h3>TV settings</h3>
     <form id="editForm" class="fields">
       <label><span class="mono">Name</span><input id="editName" maxlength="60" required></label>
       <label><span class="mono">Room</span><input id="editRoom" maxlength="60" placeholder="Living room, Kids’ room…"></label>
+      <label id="homeAppRow" hidden><span class="mono">Home button opens</span><select id="editHomeApp"></select></label>
       <p class="mono sub left" id="editMeta"></p>
       <button type="button" class="chip big wake-row" data-press="up" data-action="tv-wake">⚡ <span>Turn on from your phone<small id="wakeRowSub">Checking…</small></span></button>
+      <label class="toggle" id="brightSwitchRow" hidden><span><b>Brightness on the remote</b><small class="mono">⇄ swaps it with channels</small></span><input type="checkbox" switch id="brightSwitch"></label>
       <!-- health -->
       <button type="button" class="chip big" data-press="up" data-action="tv-health"><svg><use href="#i-pulse"/></svg> Health &amp; diagnostics</button>
       <button type="button" class="chip big" data-press="up" data-action="tv-guide">📖 How to connect &amp; keep it reachable</button>
